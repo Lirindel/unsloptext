@@ -1,0 +1,43 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Editors and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Dependencies and caches
+node_modules/
+.npm/
+.cache/
+__pycache__/
+*.pyc
+*.log
+tmp/
+temp/
+
+# Local release and visual artifacts
+backups/
+screenshots/
+dist/
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.sha256
+release-test-results.json
+
+# Generated Graphify data and visualizations
+graphify-out/
+.graphify_analysis.json
+.graphify_labels.json

@@ -32,8 +32,9 @@ sourceText
 - `transform()` applies mapped, deterministic cleanup stages. The map keeps cleaned ranges linked to their source ranges so a selected synonym is replaced at the exact source occurrence.
 - Invisible cleanup removes zero-width spaces and soft hyphens, converts NBSP to a normal space, and preserves meaningful joiners, variation selectors, emoji and multilingual characters.
 - Punctuation cleanup normalizes curly punctuation and em dashes without consuming line breaks; fenced-code contents remain unchanged.
-- Markdown cleanup removes formatting markers line-by-line while retaining content, URLs, paragraphs, indentation, table cells and fenced-code contents. The 56-entry dictionary is sorted by phrase length before matching. Nested line markers are removed in one pass.
+- Markdown cleanup removes formatting markers line-by-line while retaining content, URLs, paragraphs, indentation, table cells and fenced-code contents. The 56-entry dictionary is sorted by phrase length before matching. Mixed-order line prefixes are removed by one mapped regex pass.
 - `escapeHtml()` is the only path from untrusted source text to result markup. Copy reads `currentText`, never rendered HTML.
+- Debounced input increments a render version, disables older suggestion marks with `aria-disabled`, and rejects stale marks before opening or applying a synonym.
 - LocalStorage key `text-unslop-settings-v1` stores cleanup/theme preferences only. Undo history is memory-only.
 
 ## Release data flow
@@ -42,9 +43,9 @@ sourceText
 index.html + robots.txt + sitemap.xml + _headers
   -> scripts/build-release.cjs
   -> dist (exactly four files)
-  -> unsloptext-v1.0.2-rc.2.zip (local release candidate)
+  -> unsloptext-v1.0.2-rc.3.zip (local release candidate)
   -> scripts/verify-release.cjs
-  -> release-test-results.json + screenshots/release-v1.0.2
+  -> release-test-results.json + screenshots/release-v1.0.2-rc.3
 ```
 
 `build-release.cjs` hashes the final inline script and style and adds `font-src data:` for embedded fonts. `verify-release.cjs` serves the release with those headers, exercises a configurable Chromium-compatible browser at 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS px in both themes, decodes all QR codes, checks network silence during processing and captures final evidence.

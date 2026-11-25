@@ -11,7 +11,7 @@ const playwrightModule = fs.existsSync(path.join(deps, 'playwright', 'package.js
 const { chromium } = require(path.join(deps, playwrightModule));
 const { PNG } = require(path.join(deps, 'pngjs'));
 const ZX = require(path.join(deps, '@zxing/library'));
-const out = path.join(root, 'screenshots', 'release-v1.0.2-rc.2');
+const out = path.join(root, 'screenshots', 'release-v1.0.2-rc.3');
 fs.mkdirSync(out, { recursive: true });
 const wallets = {
   base: '0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B',
@@ -19,7 +19,7 @@ const wallets = {
   bitcoin: 'bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6'
 };
 const headers = Object.fromEntries(fs.readFileSync(path.join(releaseRoot, '_headers'), 'utf8').split(/\r?\n/).filter(line => line.startsWith('  ')).map(line => { const i = line.indexOf(':'); return [line.slice(0, i).trim(), line.slice(i + 1).trim()]; }));
-const report = { release: 'v1.0.2-rc.2', checks: [], viewports: [], qr: [], contrast: [], errors: [], requestsAfterLoad: [], performance: {}, screenshots: [] };
+const report = { release: 'v1.0.2-rc.3', checks: [], viewports: [], qr: [], contrast: [], errors: [], requestsAfterLoad: [], performance: {}, screenshots: [] };
 const check = (name, value) => { assert.ok(value, name); report.checks.push({ name, status: 'PASS' }); };
 function decode(buffer) {
   const p = PNG.sync.read(buffer); const pixels = new Uint8ClampedArray(p.width * p.height);
@@ -110,6 +110,15 @@ async function main() {
       if (mask & 4) check(`Nested Markdown final output mask ${mask}`, firstPass === markdownRegressionExpected);
     }
     for (const key of settingKeys) await setSetting(key, true);
+    const mixedPrefixCases = [['- > Example', 'Example'], ['- ## Heading', 'Heading'], ['> - > Quote', 'Quote'], ['# > Example', 'Example']];
+    for (const [input, expected] of mixedPrefixCases) {
+      await fillSource(input);
+      const firstPass = await page.locator('#resultContent').textContent();
+      check(`Mixed Markdown prefix cleanup: ${input}`, firstPass === expected);
+      await fillSource(firstPass);
+      check(`Mixed Markdown prefix idempotency: ${input}`, await page.locator('#resultContent').textContent() === expected);
+    }
+    for (const key of settingKeys) await setSetting(key, true);
     await fillSource('    return x;\n\tconst value = 1;\n```js\n    return x;\n\tconst value = 1;\n\u200Bconst label = "keep";\nCafe\u0301\u00A0👩‍💻\n```');
     const unicodeOutput = await page.locator('#resultContent').textContent();
     check('Leading spaces outside fenced code remain intact', unicodeOutput.includes('    return x;'));
@@ -127,6 +136,19 @@ async function main() {
     check('Source mapping preserves the link target', await page.locator('#sourceText').inputValue() === '[explore](delve) https://example.com/delve foo-delves');
     await fillSource('(delve) [delve](delve)');
     check('Ordinary parenthetical text remains suggestible', await page.locator('.buzzword').count() === 2);
+    const staleSuggestionState = await page.evaluate(() => {
+      const input = document.getElementById('sourceText');
+      const oldMark = document.querySelector('.buzzword');
+      input.value = 'delve tapestry';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const disabled = oldMark?.getAttribute('aria-disabled') === 'true' && oldMark?.getAttribute('tabindex') === '-1';
+      oldMark?.click();
+      return { disabled, menuHidden: document.getElementById('synonymMenu').hidden };
+    });
+    check('Pending debounce disables stale suggestions', staleSuggestionState.disabled);
+    check('Stale suggestion selection is ignored', staleSuggestionState.menuHidden);
+    await page.waitForTimeout(180);
+    check('Rapid edit renders current suggestions', await page.locator('.buzzword').count() === 2 && await page.locator('#resultContent').getAttribute('aria-busy') === 'false');
     await fillSource('A wealth of evidence supports the result.');
     await page.locator('.buzzword[data-word="a wealth of"]').click(); await page.getByRole('menuitem').first().click();
     check('Dictionary alternative remains grammatical', await page.locator('#sourceText').inputValue() === 'Plenty of evidence supports the result.');

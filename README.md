@@ -8,7 +8,7 @@ Local-first cleanup for copied text. Remove unwanted formatting, invisible chara
 
 **Stable release: v1.0.1** · [Download Latest Stable Release](https://github.com/Lirindel/unsloptext/releases/latest) · [Production site](https://unsloptext.com/)
 
-The current development target is v1.0.2-rc.2. It is an unpublished release candidate, not the latest stable download.
+The current development target is v1.0.2-rc.3. It is an unpublished release candidate, not the latest stable download.
 
 ![UnslopText desktop light theme](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/03-desktop-light-filled.png)
 
@@ -78,4 +78,4 @@ npm run test:maintenance
 
 The release verification checks the production-equivalent headers, responsive layouts, clipboard behavior, keyboard access, QR payloads, SEO, CSP, XSS escaping and network silence during text processing.
 
-Technical stable-release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). The unpublished candidate is documented separately in [RELEASE-REPORT-v1.0.2-rc.2.md](RELEASE-REPORT-v1.0.2-rc.2.md). Version history is in [CHANGELOG.md](CHANGELOG.md).
+Technical stable-release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). The unpublished candidate is documented separately in [RELEASE-REPORT-v1.0.2-rc.3.md](RELEASE-REPORT-v1.0.2-rc.3.md). Version history is in [CHANGELOG.md](CHANGELOG.md).

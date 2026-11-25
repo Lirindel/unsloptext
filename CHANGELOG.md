@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.2-rc.3 — Unpublished
+
+- Fixed mixed-order Markdown prefixes such as `- >`, `- ##`, `> - >` and `# >` so the intended plain text is produced in one cleanup pass.
+- Invalidated and guarded stale suggestion marks during debounced input updates, with regression coverage for rapid editing followed by synonym selection.
+- Reconciled the release suite count and refreshed candidate metadata, CSP, screenshots and the production archive.
+
+This is a local release candidate. It is not the latest stable release and has not been published.
+
 ## v1.0.2-rc.2 — Unpublished
 
 - Fixed nested Markdown cleanup so repeated cleanup reaches the intended result in one pass, while preserving indentation, tabs, fenced-code content and Unicode.

@@ -22,7 +22,7 @@ This is the reviewable architecture map for the single-file project. Graphify CL
 | `undo()` / `pushUndo()` | state | Memory-only clear and synonym replacement recovery |
 | `toggleQr()` / `closeAllQr()` | interaction | Modal QR expansion and ARIA state |
 | `scripts/build-release.cjs` | release tool | Generates `dist` and CSP hashes |
-| `scripts/verify-release.cjs` | test tool | Browser, responsive, security, performance, large-input and QR regression checks |
+| `scripts/verify-release.cjs` | test tool | Browser, responsive, security, stale-render, performance, large-input and QR regression checks |
 | `dist/` | release output | Four files only |
 
 ## Relationships
@@ -33,6 +33,7 @@ transform -> stripInvisible
 transform -> normalizePunctuation
 transform -> stripMarkdown
 transform -> renderBuzzwords -> BUZZWORDS
+sourceText -> scheduleUpdate -> invalidateSuggestions -> versioned render
 resultContent -> openMenu -> mapped replaceBuzzword -> sourceText
 settings -> update
 settings -> applyTheme -> documentElement[data-theme]
@@ -40,8 +41,8 @@ settings -> saveSettings -> LocalStorage(settingsKey)
 WALLET_ADDRESSES -> copyText
 WALLET_ADDRESSES -> inline QR SVG payloads
 cryptoDialog -> toggleQr -> closeAllQr
-index.html + metadata files -> build-release.cjs -> dist -> rc.2 ZIP
-dist or RELEASE_ROOT + _headers -> verify-release.cjs -> rc.2 screenshots + results
+index.html + metadata files -> build-release.cjs -> dist -> rc.3 ZIP
+dist or RELEASE_ROOT + _headers -> verify-release.cjs -> rc.3 screenshots + results
 ```
 
 ## Trust boundaries

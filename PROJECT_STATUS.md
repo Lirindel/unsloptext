@@ -34,7 +34,7 @@ The release preparation from the previous task is complete. `dist/` contains the
 ## Repository preparation
 
 - Local Git was initialized with `main` as the stable branch. The baseline is committed locally and `develop` is the current branch for v1.0.1 work.
-- No remote is configured yet because GitHub CLI authentication is not available. After `gh auth login`, create the private `unsloptext` repository, add its HTTPS remote, push `main`, verify private visibility, then push `develop`.
+- Private remote: https://github.com/Lirindel/unsloptext. Both `main` and `develop` are pushed over HTTPS and point to the baseline commit. No GitHub Actions workflow or production deployment configuration is present.
 
 ## Next step
 

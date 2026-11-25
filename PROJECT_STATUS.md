@@ -4,7 +4,7 @@ Updated: 2026-11-26
 
 ## Current state
 
-UnslopText v1.0.1 remains the approved stable release. v1.0.2-rc.2 is the current unpublished candidate being verified on `develop`; it must not be presented as the latest stable download. No merge into `main`, stable release, deployment, DNS change or Cloudflare change is part of this work.
+UnslopText v1.0.1 remains the approved stable release. v1.0.2-rc.2 is the current unpublished candidate on `develop`; the verified correction commit is pushed and under review in draft PR #1. It must not be presented as the latest stable download. No merge into `main`, stable release, deployment, DNS change or Cloudflare change is part of this work.
 
 The separately prepared maintenance page and archive remain intact and inactive. The complete pre-change backup is preserved at `backups/before-v1.0.2-rc.2-2026-11-25/`. The v1.0.1 archive, checksum, tag and release report remain unchanged.
 

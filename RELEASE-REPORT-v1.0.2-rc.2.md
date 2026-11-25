@@ -4,7 +4,7 @@ Updated: 2026-11-26
 
 ## Status
 
-This is a local, unpublished release candidate on `develop`. v1.0.1 remains the latest approved stable release: [release page](https://github.com/Lirindel/unsloptext/releases/tag/v1.0.1) and [production ZIP](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/unsloptext-v1.0.1.zip). No merge into `main`, stable release, deployment, DNS change or Cloudflare change was performed.
+This is the unpublished v1.0.2-rc.2 candidate on `develop`. The verified correction commit is pushed as `4a4c2148f85bfeb6f5c22e1846c45779dcb0adb4` and is under review in [draft PR #1](https://github.com/Lirindel/unsloptext/pull/1). v1.0.1 remains the latest approved stable release: [release page](https://github.com/Lirindel/unsloptext/releases/tag/v1.0.1) and [production ZIP](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/unsloptext-v1.0.1.zip). No merge into `main`, stable release, deployment, DNS change or Cloudflare change was performed.
 
 ## Corrected defects
 

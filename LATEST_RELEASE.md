@@ -11,6 +11,12 @@ Release date: **2026-11-26**
 
 The production archive contains exactly `index.html`, `_headers`, `robots.txt` and `sitemap.xml` at its root. The previous stable v1.0.1 archive and the earlier v1.0.0 archive remain available for rollback.
 
-The maintenance archive prepared in the current task is a separate local operational artifact. It is not a release, is not activated and has no public download URL.
+The separate maintenance artifact is attached to the v1.0.2 release for owner-controlled activation:
+
+- [Download the maintenance ZIP](https://github.com/Lirindel/unsloptext/releases/download/v1.0.2/unsloptext-maintenance.zip)
+- [Download the maintenance checksum](https://github.com/Lirindel/unsloptext/releases/download/v1.0.2/unsloptext-maintenance.sha256)
+- SHA-256: `3293074ef5eb33c48c260eb50b7c241fdcdbcc2a304752049fbef56f734a128b`
+
+It contains exactly `index.html` and `_headers`, is not activated automatically and does not replace the production archive.
 
 The v1.0.2 tag points to merge commit `a907991bd0abace97e34922389b050c9e0e05bb2`. The release was verified before publication; no deployment or hosting change was made.

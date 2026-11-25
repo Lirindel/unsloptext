@@ -44,6 +44,8 @@ To update, download the next stable release and replace the four deployment file
 
 For product feedback, use the [public issue tracker](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose). GitHub issues are public; do not include confidential text or personal information.
 
+The separately activated maintenance page is distributed as [unsloptext-maintenance.zip](https://github.com/Lirindel/unsloptext/releases/download/v1.0.2/unsloptext-maintenance.zip) with its [SHA-256 checksum](https://github.com/Lirindel/unsloptext/releases/download/v1.0.2/unsloptext-maintenance.sha256). It is not activated automatically and contains only `index.html` and `_headers`.
+
 ## For the project owner
 
 1. Use [Latest Stable Release](https://github.com/Lirindel/unsloptext/releases/latest) to download the verified production ZIP, then verify its checksum in [LATEST_RELEASE.md](LATEST_RELEASE.md).

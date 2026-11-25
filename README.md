@@ -1,41 +1,61 @@
+<p align="left">
+  <img src="docs/unsloptext-logo.svg" alt="UnslopText logo" width="64" height="64">
+</p>
+
 # UnslopText
 
-UnslopText is a local-only text cleaner for copied English text. It removes selected invisible characters, normalizes punctuation, strips common Markdown markers, and highlights a small set of common AI buzzwords with one-click replacement suggestions.
+Local-first cleanup for copied text. Remove unwanted formatting, invisible characters and selected stylistic clutter without sending text to a server.
 
-## Run locally
+**Stable release: v1.0.1** · [Download Latest Release](https://github.com/Lirindel/unsloptext/releases/latest)
 
-From this folder, start any static HTTP server. For example, with Python:
+![UnslopText desktop light theme](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/03-desktop-light-filled.png)
+
+## What it does
+
+- Cleans invisible characters, punctuation and common Markdown markers with deterministic rules.
+- Highlights a small, reviewable vocabulary of stylistic suggestions without claiming to detect AI authorship.
+- Keeps source text, cleaned text and undo history in memory only.
+- Works in light and dark themes, with keyboard-accessible controls and a responsive editor.
+- Includes a local crypto tip modal with static QR codes and the project’s public wallet addresses.
+
+## Screenshots
+
+| Desktop, light | Desktop, dark |
+| --- | --- |
+| ![Light theme](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/03-desktop-light-filled.png) | ![Dark theme](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/04-desktop-dark-filled.png) |
+
+![Mobile layout at 390 CSS px](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/05-mobile-390-light.png)
+
+## Install or update
+
+1. Open [the latest stable release](https://github.com/Lirindel/unsloptext/releases/latest).
+2. Download `unsloptext-v1.0.1.zip`.
+3. Extract it. The four files are at the archive root: `index.html`, `_headers`, `robots.txt` and `sitemap.xml`.
+4. Serve or upload those files to a static host. For a local preview:
+
+   ```powershell
+   python -m http.server 4173
+   ```
+
+To update, download the next stable release and replace the four deployment files as one set. Keep the previous ZIP for rollback.
+
+## Stable and development versions
+
+- `main` contains approved stable versions and release tags.
+- `develop` contains ongoing work and is not a production release.
+- The ZIP attached to a GitHub Release is the distribution artifact. ZIP files are not committed to the source tree.
+
+## Development
+
+Read [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [PROJECT_STATUS.md](PROJECT_STATUS.md) and [.unslop-ui/taste.md](.unslop-ui/taste.md) before making changes.
+
+Run the existing release checks with:
 
 ```powershell
-python -m http.server 4173
+node scripts/build-release.cjs
+node scripts/verify-release.cjs
 ```
 
-Then open [http://localhost:4173](http://localhost:4173).
+The release verification uses the installed Brave/Chromium and existing Playwright environment. It checks the production-equivalent headers, responsive layouts, clipboard behavior, keyboard access, QR payloads, SEO, CSP, XSS escaping and network silence during text processing.
 
-The app is buildless and has no runtime dependencies, backend, analytics, external API, or payment integration. User text is kept in memory only; LocalStorage stores cleanup toggle and theme preferences.
-
-## Publish on Cloudflare Pages
-
-The prepared release is static. Upload only the contents of `dist` or `unsloptext-v1.0.0.zip`.
-
-1. Use Cloudflare Pages Direct Upload with the release ZIP or `dist` directory.
-2. For a repository build, use `node scripts/build-release.cjs` and output directory `dist`.
-3. Add `unsloptext.com` as a custom domain in the Pages project.
-4. Follow the DNS records Cloudflare provides at the domain registrar, then wait for HTTPS provisioning.
-
-This repository is not published automatically. Before going live, replace the empty `SUPPORT_URL` value in `index.html` only after the real Boosty or Destream URL is available.
-
-## Release verification
-
-Run `node scripts/build-release.cjs` after every HTML, CSS or JavaScript edit. It copies only publication assets and regenerates the CSP hashes in `_headers`. Editing the HTML inside `dist` without updating those hashes will block the inline code.
-
-`node scripts/verify-release.cjs` runs browser checks against `dist` with the actual response headers, saves screenshots under `screenshots/release-v1.0.0`, and writes `release-test-results.json`. Its development-only tooling lives outside this project at `%TEMP%/text-unslop-qr-generator/node_modules` (playwright-core, pngjs, @zxing/library, jsqr), and uses the installed Brave executable. None of these packages is shipped to visitors. A plain Python static server does not apply `_headers`.
-
-The release contains `index.html`, `robots.txt`, `sitemap.xml` and `_headers`. The favicon is embedded in the HTML. There are no runtime dependencies or external fonts. The editor starts empty; Try example loads the sample only on request. Text and synonym edits are never persisted.
-
-## Notes
-
-- Crypto tips use the public addresses configured in `index.html`; wallet copy and local QR codes are available from the tip modal.
-- `SUPPORT_URL` is intentionally empty until a real Boosty or Destream URL is provided, so the support link stays hidden.
-- Highlighted words are suggestions, not an AI-origin detector and not a guarantee about AI-detector results.
-- The output uses visual `<mark>` elements for suggestions, but Copy uses the plain cleaned text so highlighting is never included.
+Technical release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). Version history is in [CHANGELOG.md](CHANGELOG.md).

@@ -2,70 +2,52 @@
 
 ## Runtime
 
-`index.html` is the complete application. It has no build step and no runtime package dependency.
+`index.html` is the complete application. It contains semantic HTML, CSS custom properties, embedded WOFF2 fonts, inline SVG icons/QR codes and one vanilla-JavaScript module. There is no runtime package, backend, external request or framework.
 
 ```text
-User input / Try example / Paste
-              |
-              v
-        sourceText textarea
-              |
-              v
-         update() pipeline
-              |
-      +-------+--------+----------------+
-      |                |                |
-      v                v                v
-  transforms       currentText     rendered HTML
-  invisible       plain output     escaped text + marks
-  punctuation                         |
-  markdown                            v
-                             resultContent + stats
-                                      |
-                   click/keyboard mark -> synonym menu
-                                      |
-                                      v
-                             sourceText replacement
+sourceText
+  -> update()
+  -> transform()
+       -> stripInvisible()
+       -> normalizePunctuation()
+       -> stripMarkdown()
+       -> currentText
+       -> escapeHtml() / renderBuzzwords()
+  -> resultContent + stats
+  -> synonym menu -> replaceBuzzword() -> sourceText
 ```
 
-## Main areas
+## Interface areas
 
-- Metadata: title, description, Open Graph, canonical URL, inline SVG favicon.
-- Header: brand, optional support link controlled by `SUPPORT_URL`, theme toggle and crypto tip trigger.
-- Editor panels: `sourceText`, `resultContent`, empty state, stats, Copy, Clear, Paste and Try example.
-- Cleanup controls: checkboxes bound to `settings` for invisible characters, punctuation, Markdown and buzzword highlighting.
-- Suggestion menu: `BUZZWORDS`, escaped mark rendering, keyboard open and synonym replacement.
-- Crypto modal: `WALLET_ADDRESSES`, Copy handlers, one-open-at-a-time inline QR shells, warning and focus behavior.
-- Privacy boundary: source text is never written to storage; `settingsKey` stores only preferences.
+- Metadata includes title, description, canonical, Open Graph, Twitter Card, inline SVG favicon and WebApplication JSON-LD.
+- Header contains the UnslopText mark, a system-aware light/dark icon toggle and the `Tip` trigger.
+- The two-pane editor starts empty. `Input` and `Cleaned text` headers are intentionally quiet; Paste, Clear, Undo and Copy live in the bottom toolbars with counters and status statistics.
+- Cleanup controls persist only boolean preferences for invisible characters, punctuation, Markdown and stylistic highlighting.
+- Highlighted terms are escaped, keyboard-accessible suggestion marks. The popover restores focus and replaces the selected occurrence with capitalization preserved.
+- The tip dialog contains immutable public EVM, Solana and Bitcoin addresses, copy controls and static inline QR codes. Only one QR shell is expanded at a time.
+- The footer contains the single privacy statement required by the local-only implementation.
 
-## Key functions
+## Text and security boundaries
 
-- `loadSettings()` / `saveSettings()`: load and store cleanup/theme preferences with storage failure fallback.
-- `applyTheme()`: updates the root theme, button label, pressed state and title.
-- `stripInvisible()`, `normalizePunctuation()`, `stripMarkdown()`: deterministic cleanup transforms.
-- `escapeHtml()` / `renderBuzzwords()`: prevent injection and produce accessible, editable highlights.
-- `transform()` / `update()` / `updateStats()`: derive cleaned text, render output and update counters.
-- `copyText()` / `pasteText()`: clipboard operations with local fallback and status toast.
-- `openMenu()` / `replaceBuzzword()`: position the suggestion menu and write the selected replacement into source text.
-- `toggleQr()` / `closeAllQr()`: enforce one expanded QR card and synchronized ARIA state.
+- `wordCount()` uses `Intl.Segmenter` with a Unicode-aware fallback and counts word-like segments, not standalone punctuation or Markdown symbols.
+- `charCount()` counts grapheme clusters where supported. Invisible cleanup removes zero-width spaces and soft hyphens, converts NBSP to a normal space, and preserves meaningful joiners, variation selectors, emoji and multilingual characters.
+- `stripMarkdown()` removes formatting markers line-by-line while retaining content, URLs, paragraphs, indentation, table cells and fenced-code contents.
+- `escapeHtml()` is the only path from untrusted source text to result markup. Copy reads `currentText`, never rendered HTML.
+- LocalStorage key `text-unslop-settings-v1` stores cleanup/theme preferences only. Undo history is memory-only.
 
-## Build and test data flow
+## Release data flow
 
 ```text
 index.html + robots.txt + sitemap.xml + _headers
-                         |
-                         v
-              scripts/build-release.cjs
-                         |
-                         v
-                        dist
-                         |
-                         v
-               unsloptext-v1.0.0.zip
+  -> scripts/build-release.cjs
+  -> dist (exactly four files)
+  -> unsloptext-v1.0.1.zip
+  -> scripts/verify-release.cjs
+  -> release-test-results.json + screenshots/release-v1.0.1
 ```
 
-`scripts/verify-release.cjs` serves `dist/` with the actual `_headers`, launches the installed Brave executable through Playwright Core, checks all required viewports and themes, monitors browser errors and requests, validates clipboard behavior, decodes browser-rendered QR screenshots and writes `release-test-results.json` plus release screenshots.
+`build-release.cjs` hashes the final inline script and style and adds `font-src data:` for embedded fonts. `verify-release.cjs` serves the release with those headers, exercises Brave/Chromium at 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS px in both themes, decodes all QR codes, checks network silence during processing and captures final evidence.
 
-## Dependencies
+## Development tools
 
-Runtime: browser platform APIs only. Development: installed Node.js, npm, Python static server, Brave/Chromium and the temporary test packages documented in `README.md`. Graphify is installed locally as `graphify 0.9.58`; the project map is kept in `GRAPH_REPORT.md` and generated Graphify data is ignored.
+Runtime dependencies are browser APIs only. Local verification uses Node.js, the installed Brave/Chromium browser, Playwright Core, PNG, ZXing and jsQR packages already available under `%TEMP%/text-unslop-qr-generator/node_modules`. Graphify CLI 0.9.58 provides the ignored generated graph; `GRAPH_REPORT.md` remains the lightweight reviewable map.

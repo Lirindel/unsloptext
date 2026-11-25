@@ -33,7 +33,7 @@ Check that displayed addresses, copied text and QR payloads match these values.
 ## Testing and release acceptance
 
 - Test real browser viewports at 320, 360, 390, 430 and 768 CSS px in both themes. Confirm no horizontal scroll, clipped controls or modal overflow.
-- Test mouse and keyboard flows: example loading, paste replacement, clear, copy, synonym replacement, settings changes, theme persistence, modal focus trap and Escape.
+- Test mouse and keyboard flows: empty-state isolation, paste, clear, undo, copy, synonym replacement, settings changes, theme persistence, modal focus trap and Escape.
 - Test all three QR codes by decoding browser-rendered images. Check SEO metadata, favicon, robots.txt, sitemap.xml, CSP and security headers.
 - A release ZIP contains only `index.html`, `robots.txt`, `sitemap.xml` and `_headers` at its root. Rebuild `dist/`, verify its exact file list, then compute and publish the ZIP SHA-256 in the release report.
 

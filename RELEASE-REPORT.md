@@ -1,55 +1,61 @@
-# UnslopText v1.0.0 — проверка готовности
+# UnslopText v1.0.1 release report
 
-Релиз подготовлен локально. Сайт не опубликован, DNS не изменён, commit и push не выполнялись. Дизайн и архитектура сохранены. В dist нет внешних зависимостей, аналитики или рекламы.
+Updated: 2026-11-25
 
-## Изменения
+## Release status
 
-- Заголовок: Clean up AI-generated text. В описании используется unwanted formatting.
-- Первый визит открывает пустой редактор, включая старые URL с sample-параметром. Try example загружает пример по нажатию и недоступна при пользовательском тексте. Первая вставка заменяет пример.
-- Адреса кошельков увеличены до 13 px, отображаются полностью с переносом. Предоставленные адреса не изменены.
-- Исправлены переносы панелей и статистики на узких экранах, высота и прокрутка модального окна, видимость фокуса, тёмные переключатели и hover основной кнопки.
-- Клавиатура: Enter/Space для выделенных слов, стрелки/Home/End в меню синонимов, Escape и возврат фокуса; Tab/Shift+Tab ограничены окном донатов.
+READY FOR MANUAL DEPLOYMENT. The production domain is online, but the read-only probe currently serves its maintenance page; this update was not deployed. No commit, push, merge, DNS or hosting change was performed.
 
-## Результаты
+## Implementation summary
 
-Проверка выполнена в установленном Brave/Chromium с deviceScaleFactor=1. Размеры ниже являются CSS-пикселями, а не шириной окна ОС. Сервер теста отдавал реальные HTTP-заголовки из dist/_headers.
+Resolved defects and refinements:
 
-| Ширина | Светлая/тёмная тема | Горизонтальное переполнение | Модальное окно | Все QR |
-|---|---|---|---|---|
-| 320 | пройдено | нет | помещается, прокручивается | декодированы |
-| 360 | пройдено | нет | помещается, прокручивается | декодированы |
-| 390 | пройдено | нет | помещается, прокручивается | декодированы |
-| 430 | пройдено | нет | помещается, прокручивается | декодированы |
-| 768 | пройдено | нет | помещается, прокручивается | декодированы |
+- Replaced the heading with `Clean copied text`; removed `Try example`, inactive Support markup and redundant helper notes.
+- Moved Paste, Clear, Undo and Copy into balanced bottom toolbars with inline SVG icons, accessible names, stable 44px targets and temporary check feedback.
+- Added embedded official WOFF2 font assets for Plus Jakarta Sans and JetBrains Mono with system fallbacks and license notice.
+- Added system-aware light/dark theme behavior with a monochrome moon/sun control and persisted explicit preference.
+- Improved empty-state isolation, grapheme/word counting, Markdown handling, Unicode-safe invisible cleanup, correction/suggestion statistics and capitalization-aware synonym replacement.
+- Added in-memory undo for Clear and synonym replacement; user text remains absent from LocalStorage.
+- Added theme-aware scrollbars, stable editor gutters, responsive modal layout and more legible wallet addresses.
+- Preserved the crypto tip block and all three wallet addresses/QR payloads exactly.
+- Updated title, Open Graph, Twitter Card, JSON-LD WebApplication metadata, CSP and release documentation.
 
-Замена robust → solid сохраняется после выключения и включения каждой настройки очистки. Копирование результата и каждого адреса проверено чтением системного буфера; для многострочного текста нормализованы окончания строк Windows. Пользовательский HTML экранируется. Текст не восстанавливается после перезагрузки, тема сохраняется. Сетевых запросов при обработке текста нет. Ошибок JavaScript и нарушений CSP в финальном прогоне нет.
+## Test results
 
-Все три QR проверены по скриншотам SVG, отрисованных браузером, во всех десяти сочетаниях мобильной ширины/темы и на desktop. Использованы ZXing и jsQR как альтернативный декодер для маленьких растров. Полученные строки совпадают с адресами в UI и буфере:
+- Passed: 32 automated checks.
+- Failed: 0.
+- Skipped: 0.
+- Unverified: Firefox, WebKit, physical mobile devices, live response headers and social crawler rendering. The live read-only probe returned HTTP 200 with the maintenance text “We are polishing the interface. The tool will be back shortly.”, so no live UI comparison was claimed.
+- Browser: installed Brave/Chromium through the existing Playwright Core environment.
+- Viewports: 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS px, each in light and dark themes. All 16 combinations passed without horizontal overflow; the modal fit check passed.
+- QR: 48 browser-rendered QR checks decoded exactly with ZXing/jsQR fallback across widths and themes. The three payloads match the immutable EVM, Solana and Bitcoin addresses in `AGENTS.md`.
+- Performance samples: 1,000 chars: 9 ms; 10,000 chars: 25 ms; 100,000 chars: 1,141 ms in the final Brave run.
+- Security: XSS escaping, no processing-time network requests, no console/CSP errors, exact inline script/style hashes, `font-src data:`, `connect-src 'none'`, `X-Frame-Options: DENY` and `nosniff` passed.
+- Accessibility: named controls, keyboard synonym navigation, modal focus trap/Escape, theme control and clipboard feedback passed. Contrast samples were at least 4.5:1; the measured wallet address ratios were 17.80:1 light and 13.95:1 dark.
+- Archive smoke test: extracted ZIP served with production-equivalent headers, returned HTTP 200, loaded empty state and passed title/CSP checks.
 
-- Base / Arbitrum / Ethereum: `0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B`
-- Solana: `2FmW4e5ctmuYcZUUCF4CitcabdLXLKRa4dvjexEjpfZW`
-- Bitcoin: `bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6`
+## Delivery files
 
-Измеренный контраст адресов: 17,93:1 (светлая тема), 14,74:1 (тёмная). Описание, проверенные кнопки, адреса и подсветка слов имеют контраст не ниже 4,5:1 в обеих темах. Это целевая проверка, не заявление о полной сертификации WCAG. Safari, Firefox и физические мобильные устройства в этом прогоне не тестировались.
+- Application: `D:\Projects\text-unslop\index.html`
+- Deployable directory: `D:\Projects\text-unslop\dist\`
+- ZIP: `D:\Projects\text-unslop\unsloptext-v1.0.1.zip`
+- ZIP size: 68,463 bytes.
+- SHA-256: `d441d16a8bc60b892d455becb8bbe7bb7308f618368e85fadb51afd14edd9c34`
+- Checksum file: `D:\Projects\text-unslop\unsloptext-v1.0.1.sha256`
+- ZIP contents at root, exactly: `_headers`, `index.html`, `robots.txt`, `sitemap.xml`.
+- Screenshots: `D:\Projects\text-unslop\screenshots\release-v1.0.1\`
+- Before/after comparison: `D:\Projects\text-unslop\screenshots\release-v1.0.1\before-after.png`
+- Backup: `D:\Projects\text-unslop\backups\before-v1.0.1-2026-11-25\`
+- Previous report preserved as `RELEASE-REPORT-v1.0.0.md`; v1.0.0 ZIP remains unchanged.
 
-## SEO и HTTP
+Required screenshots are `01-desktop-light-empty.png`, `02-desktop-dark-empty.png`, `03-desktop-light-filled.png`, `04-desktop-dark-filled.png`, `05-mobile-390-light.png`, `06-mobile-390-dark.png`, `07-synonym-popover.png`, `08-tip-modal.png`, `09-crypto-qr-light.png`, `10-crypto-qr-dark.png`, `11-copy-success.png` and `before-after.png`. Additional separate QR evidence is included for Solana and Bitcoin in both themes.
 
-Проверены title, description, canonical https://unsloptext.com/, Open Graph type/title/description/url, встроенный SVG favicon. Добавлены robots.txt и sitemap.xml с единственным каноническим URL. Отдельной картинки og:image нет; текущие OG-метаданные описывают текстовое превью.
+## Rollback
 
-_headers содержит CSP с точными SHA-256-хешами встроенных CSS и JavaScript, default-src/connect-src 'none', запрет фреймов, base-uri, форм и объектов. Добавлены nosniff, DENY, no-referrer, Permissions-Policy, HSTS без preload/includeSubDomains и обязательная проверка актуальности кеша. CSP не использует unsafe-inline/unsafe-eval. Позиционирование меню через CSSOM и clipboard fallback совместимы с политикой; основной Clipboard API проверен в браузере.
+Upload `unsloptext-v1.0.0.zip` or restore the preserved production backup through the owner’s normal Cloudflare Pages process. The v1.0.1 archive is ready for manual review and deployment.
 
-После редактирования index.html нужно выполнить `node scripts/build-release.cjs`, чтобы обновить dist и хеши CSP. Формат _headers сверён с https://developers.cloudflare.com/pages/configuration/headers/. Применение заголовков самим Cloudflare и DNS/HTTPS на публичном домене не проверялось, поскольку публикация не выполнялась.
+## Future backlog
 
-## Файлы
-
-- `dist/`: только index.html, robots.txt, sitemap.xml, _headers.
-- `unsloptext-v1.0.0.zip`: эти четыре файла в корне архива, без папки dist, исходников тестов, backup и screenshots. Каждый файл архива сверён по SHA-256 с dist.
-- `release-test-results.json`: результаты браузерных проверок и измерения контраста.
-- `screenshots/release-v1.0.0/desktop-light.png`, `desktop-dark.png`: весь интерфейс с примером и результатом.
-- `screenshots/release-v1.0.0/mobile-390-light.png`, `mobile-390-dark.png`: полная страница шириной 390 CSS px.
-- `screenshots/release-v1.0.0/qr-{base,solana,bitcoin}-{light,dark}.png`: каждый раскрытый QR на desktop.
-- `screenshots/release-v1.0.0/mobile-390-qr-{base,solana,bitcoin}-{light,dark}.png`: QR на мобильном viewport.
-
-SHA-256 ZIP: `4107c4bfd495561c4b871796ebcf00e970ee74dc234e770f95d9160b46cb4f2d`.
-
-SUPPORT_URL остаётся пустым; скрытая ссылка поддержки не мешает публикации. Блок криптодонатов доступен. Локальный тестовый сервер завершён.
+- v1.1.0: larger evidence-based dictionary, inflection handling and contextual linguistic review.
+- v1.2.0: Firefox/WebKit coverage, physical-device accessibility checks and deeper performance profiling.
+- Future product work: search-demand validation, user feedback and verified payment alternatives.

@@ -3,7 +3,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const hash = text => crypto.createHash('sha256').update(text).digest('base64');
+const hash = text => crypto.createHash('sha256').update(text.replace(/\r\n?/g, '\n')).digest('base64');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 const headers = `/*

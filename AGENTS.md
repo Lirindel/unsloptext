@@ -39,9 +39,31 @@ Check that displayed addresses, copied text and QR payloads match these values.
 
 ## Git and deployment
 
-- Stable branch is `main`; v1.0.1 work belongs on `develop` and should be merged only through the agreed review flow.
+- Stable branch is `main`; current v1.0.2 candidate work belongs on `develop` and should be merged only through the agreed review flow.
 - Keep credentials out of files, logs, commits and command arguments. Inspect staged files for secrets before committing.
 - Do not configure production deployments, connect GitHub to the live site, publish, change DNS or modify hosting unless the user explicitly asks in a separate task.
+
+## Release management and maintenance
+
+- Use semantic versioning. PATCH fixes behavior without new capability; MINOR adds compatible capability; MAJOR changes compatibility. Never reuse or overwrite a released version.
+- Keep development builds, release candidates and approved stable releases visibly distinct. Do not label an untested build stable or create misleading download links.
+- For every approved release, keep version metadata, `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `LATEST_RELEASE.md` and the release report consistent. Build the exact ZIP, record its SHA-256, verify the extracted root and attach the ZIP and checksum file to the GitHub Release only after validation and explicit approval.
+- Preserve the previous stable archive for rollback. Update the local Graphify knowledge graph after code or architecture changes and keep generated artifacts out of source and production archives.
+- Maintenance pages and archives are separate operational artifacts. They may be prepared and tested locally, but future agents must not activate maintenance, change routing, configure Cloudflare/DNS, or publish a maintenance artifact automatically.
+- Reports must identify the stable version, local artifacts and checksums, test results and limitations, plus GitHub URLs only when a release is actually published. Keep technical maintenance instructions in `MAINTENANCE.md`, not in the public-facing maintenance page.
+
+## Public repository and communication boundaries
+
+- The private repository contains source, development tools, internal documentation and audits. The public feedback repository is limited to its README, issue templates and issue-template configuration.
+- Never copy source code, prompts, agent instructions, internal reports, architecture maps, Graphify data, unslop-ui configuration, test results or personal information into the public feedback repository.
+- Public-facing English must be concise, natural and product-focused. Use sentence-case headings, ordinary terminology and factual privacy statements. Avoid decorative emojis, excessive em dashes, generic marketing language and claims that UnslopText detects authorship or guarantees detector results.
+- Describe dictionary entries as writing-style or text-cleanup suggestions. Do not expose internal development tools or conversations in public copy.
+- Feedback links must not include editor contents. Tell users that GitHub issues are public and they must not submit confidential text or personal information. Do not publish changes to the public feedback repository without explicit authorization.
+
+## Reproducible local verification
+
+- Development-only test dependencies are declared in `package.json` and locked in `package-lock.json`. Use `npm ci`, then `npm test` or `npm run test:all`.
+- Scripts prefer the project-local `node_modules` and retain a temporary-directory fallback only for compatibility with the existing workstation. Do not put dependencies, browsers, test results or screenshots in production archives.
 
 ## Graphify and efficient context
 

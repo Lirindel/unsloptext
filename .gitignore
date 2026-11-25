@@ -36,6 +36,7 @@ dist/
 *.tar.gz
 *.sha256
 release-test-results.json
+maintenance-test-results.json
 
 # Generated Graphify data and visualizations
 graphify-out/

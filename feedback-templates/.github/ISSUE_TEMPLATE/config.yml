@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: UnslopText website
+    url: https://unsloptext.com/
+    about: Read about the local-first text cleanup tool.

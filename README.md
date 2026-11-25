@@ -6,7 +6,9 @@
 
 Local-first cleanup for copied text. Remove unwanted formatting, invisible characters and selected stylistic clutter without sending text to a server.
 
-**Stable release: v1.0.1** · [Download Latest Release](https://github.com/Lirindel/unsloptext/releases/latest)
+**Stable release: v1.0.1** · [Download Latest Stable Release](https://github.com/Lirindel/unsloptext/releases/latest) · [Production site](https://unsloptext.com/)
+
+The current development target is v1.0.2-rc.1. It is an unpublished release candidate, not the latest stable download.
 
 ![UnslopText desktop light theme](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/03-desktop-light-filled.png)
 
@@ -14,6 +16,7 @@ Local-first cleanup for copied text. Remove unwanted formatting, invisible chara
 
 - Cleans invisible characters, punctuation and common Markdown markers with deterministic rules.
 - Highlights a small, reviewable vocabulary of stylistic suggestions without claiming to detect AI authorship.
+- The current development build includes a curated dictionary of 60 writing-style expressions with user-controlled alternatives.
 - Keeps source text, cleaned text and undo history in memory only.
 - Works in light and dark themes, with keyboard-accessible controls and a responsive editor.
 - Includes a local crypto tip modal with static QR codes and the project’s public wallet addresses.
@@ -39,6 +42,16 @@ Local-first cleanup for copied text. Remove unwanted formatting, invisible chara
 
 To update, download the next stable release and replace the four deployment files as one set. Keep the previous ZIP for rollback.
 
+For product feedback, use the [public issue tracker](https://github.com/Datatorque/unsloptext-feedback/issues/new). GitHub issues are public; do not include confidential text or personal information.
+
+## For the project owner
+
+1. Use [Latest Stable Release](https://github.com/Lirindel/unsloptext/releases/latest) to download the verified production ZIP, then verify its checksum in [LATEST_RELEASE.md](LATEST_RELEASE.md).
+2. Upload the four extracted files to the normal static hosting workflow. Do not use GitHub’s **Code → Download ZIP** as the production package; that archive contains the source repository and development files.
+3. Keep `main` and tagged releases stable. Review work on `develop` before it is merged or released.
+
+Release history, rollback details and the separate manual maintenance procedure are documented in [CHANGELOG.md](CHANGELOG.md), [LATEST_RELEASE.md](LATEST_RELEASE.md) and [MAINTENANCE.md](MAINTENANCE.md).
+
 ## Stable and development versions
 
 - `main` contains approved stable versions and release tags.
@@ -47,15 +60,20 @@ To update, download the next stable release and replace the four deployment file
 
 ## Development
 
-Read [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [PROJECT_STATUS.md](PROJECT_STATUS.md) and [.unslop-ui/taste.md](.unslop-ui/taste.md) before making changes.
-
-Run the existing release checks with:
+Install the development dependencies and run the release checks with:
 
 ```powershell
-node scripts/build-release.cjs
-node scripts/verify-release.cjs
+npm ci
+npm test
 ```
 
-The release verification uses the installed Brave/Chromium and existing Playwright environment. It checks the production-equivalent headers, responsive layouts, clipboard behavior, keyboard access, QR payloads, SEO, CSP, XSS escaping and network silence during text processing.
+The separate owner-controlled maintenance artifact is built and checked with:
 
-Technical release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). Version history is in [CHANGELOG.md](CHANGELOG.md).
+```powershell
+npm run build:maintenance
+npm run test:maintenance
+```
+
+The release verification checks the production-equivalent headers, responsive layouts, clipboard behavior, keyboard access, QR payloads, SEO, CSP, XSS escaping and network silence during text processing.
+
+Technical stable-release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). The unpublished candidate is documented separately in [RELEASE-REPORT-v1.0.2-rc.1.md](RELEASE-REPORT-v1.0.2-rc.1.md). Version history is in [CHANGELOG.md](CHANGELOG.md).

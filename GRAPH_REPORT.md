@@ -41,8 +41,8 @@ settings -> saveSettings -> LocalStorage(settingsKey)
 WALLET_ADDRESSES -> copyText
 WALLET_ADDRESSES -> inline QR SVG payloads
 cryptoDialog -> toggleQr -> closeAllQr
-index.html + metadata files -> build-release.cjs -> dist -> rc.3 ZIP
-dist or RELEASE_ROOT + _headers -> verify-release.cjs -> rc.3 screenshots + results
+index.html + metadata files -> build-release.cjs -> dist -> v1.0.2 ZIP
+dist or RELEASE_ROOT + _headers -> verify-release.cjs -> v1.0.2 screenshots + results
 ```
 
 ## Trust boundaries

@@ -42,3 +42,4 @@ maintenance-test-results.json
 graphify-out/
 .graphify_analysis.json
 .graphify_labels.json
+.codex/

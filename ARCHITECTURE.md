@@ -43,9 +43,9 @@ sourceText
 index.html + robots.txt + sitemap.xml + _headers
   -> scripts/build-release.cjs
   -> dist (exactly four files)
-  -> unsloptext-v1.0.2-rc.3.zip (local release candidate)
+  -> unsloptext-v1.0.2.zip (locally prepared stable candidate)
   -> scripts/verify-release.cjs
-  -> release-test-results.json + screenshots/release-v1.0.2-rc.3
+  -> release-test-results.json + screenshots/release-v1.0.2
 ```
 
 `build-release.cjs` hashes the final inline script and style and adds `font-src data:` for embedded fonts. `verify-release.cjs` serves the release with those headers, exercises a configurable Chromium-compatible browser at 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS px in both themes, decodes all QR codes, checks network silence during processing and captures final evidence.

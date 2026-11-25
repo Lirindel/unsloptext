@@ -13,4 +13,4 @@ The production archive contains exactly `index.html`, `_headers`, `robots.txt` a
 
 The maintenance archive prepared in the current task is a separate local operational artifact. It is not a release, is not activated and has no public download URL.
 
-The local v1.0.2-rc.3 candidate is also not a stable release and has no public download URL.
+The locally prepared v1.0.2 stable candidate has passed the release checks, but it is not yet published and has no public download URL. v1.0.1 remains the current stable release until explicit approval and publication.

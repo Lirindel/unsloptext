@@ -8,7 +8,7 @@ Local-first cleanup for copied text. Remove unwanted formatting, invisible chara
 
 **Stable release: v1.0.1** · [Download Latest Stable Release](https://github.com/Lirindel/unsloptext/releases/latest) · [Production site](https://unsloptext.com/)
 
-The current development target is v1.0.2-rc.3. It is an unpublished release candidate, not the latest stable download.
+The v1.0.2 stable candidate is prepared locally for final approval. v1.0.1 remains the latest published stable download until v1.0.2 is explicitly released.
 
 ![UnslopText desktop light theme](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/03-desktop-light-filled.png)
 
@@ -42,7 +42,7 @@ The current development target is v1.0.2-rc.3. It is an unpublished release cand
 
 To update, download the next stable release and replace the four deployment files as one set. Keep the previous ZIP for rollback.
 
-For product feedback, use the [public issue tracker](https://github.com/Datatorque/unsloptext-feedback/issues/new). GitHub issues are public; do not include confidential text or personal information.
+For product feedback, use the [public issue tracker](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose). GitHub issues are public; do not include confidential text or personal information.
 
 ## For the project owner
 
@@ -78,4 +78,4 @@ npm run test:maintenance
 
 The release verification checks the production-equivalent headers, responsive layouts, clipboard behavior, keyboard access, QR payloads, SEO, CSP, XSS escaping and network silence during text processing.
 
-Technical stable-release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). The unpublished candidate is documented separately in [RELEASE-REPORT-v1.0.2-rc.3.md](RELEASE-REPORT-v1.0.2-rc.3.md). Version history is in [CHANGELOG.md](CHANGELOG.md).
+Technical stable-release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). The locally prepared v1.0.2 candidate is documented separately in [RELEASE-REPORT-v1.0.2.md](RELEASE-REPORT-v1.0.2.md); earlier rc.3 evidence remains in [RELEASE-REPORT-v1.0.2-rc.3.md](RELEASE-REPORT-v1.0.2-rc.3.md). Version history is in [CHANGELOG.md](CHANGELOG.md).

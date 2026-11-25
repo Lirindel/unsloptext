@@ -11,7 +11,7 @@ const playwrightModule = fs.existsSync(path.join(deps, 'playwright', 'package.js
 const { chromium } = require(path.join(deps, playwrightModule));
 const { PNG } = require(path.join(deps, 'pngjs'));
 const ZX = require(path.join(deps, '@zxing/library'));
-const out = path.join(root, 'screenshots', 'release-v1.0.2-rc.3');
+const out = path.join(root, 'screenshots', 'release-v1.0.2');
 fs.mkdirSync(out, { recursive: true });
 const wallets = {
   base: '0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B',
@@ -19,7 +19,7 @@ const wallets = {
   bitcoin: 'bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6'
 };
 const headers = Object.fromEntries(fs.readFileSync(path.join(releaseRoot, '_headers'), 'utf8').split(/\r?\n/).filter(line => line.startsWith('  ')).map(line => { const i = line.indexOf(':'); return [line.slice(0, i).trim(), line.slice(i + 1).trim()]; }));
-const report = { release: 'v1.0.2-rc.3', checks: [], viewports: [], qr: [], contrast: [], errors: [], requestsAfterLoad: [], performance: {}, screenshots: [] };
+const report = { release: 'v1.0.2', checks: [], viewports: [], qr: [], contrast: [], errors: [], requestsAfterLoad: [], performance: {}, screenshots: [] };
 const check = (name, value) => { assert.ok(value, name); report.checks.push({ name, status: 'PASS' }); };
 function decode(buffer) {
   const p = PNG.sync.read(buffer); const pixels = new Uint8ClampedArray(p.width * p.height);
@@ -173,7 +173,7 @@ async function main() {
     const systemContext = await browser.newContext({ viewport: { width: 1024, height: 800 }, colorScheme: 'dark' }); const systemPage = await systemContext.newPage(); await systemPage.goto('http://127.0.0.1:4174/', { waitUntil: 'networkidle' }); check('System preference applies without an explicit theme', await systemPage.locator('html').getAttribute('data-theme') === 'dark'); await systemContext.close();
     check('Interactive controls have accessible names', await page.locator('button').evaluateAll(buttons => buttons.every(button => (button.getAttribute('aria-label') || button.textContent || '').trim().length > 0)));
     check('Privacy statement uses the approved wording', await page.locator('footer').getByText('Text is processed locally in your browser and never sent to any server.', { exact: true }).count() === 1);
-    check('Feedback link is public, explicit and privacy-preserving', await page.locator('footer a').getAttribute('href') === 'https://github.com/Datatorque/unsloptext-feedback/issues/new' && await page.locator('footer a').getAttribute('target') === '_blank' && await page.locator('footer a').getAttribute('rel') === 'noopener noreferrer');
+    check('Feedback link is public, explicit and privacy-preserving', await page.locator('footer a').getAttribute('href') === 'https://github.com/Datatorque/unsloptext-feedback/issues/new/choose' && await page.locator('footer a').getAttribute('target') === '_blank' && await page.locator('footer a').getAttribute('rel') === 'noopener noreferrer');
     await page.locator('#cryptoButton').click(); for (let i = 0; i < 8; i += 1) { await page.keyboard.press('Tab'); assert.ok(await page.locator('#cryptoDialog').evaluate(dialog => dialog.contains(document.activeElement))); } await page.keyboard.press('Escape'); check('Tip dialog traps keyboard focus and closes with Escape', await page.locator('#cryptoDialog').evaluate(dialog => !dialog.open && document.activeElement.id === 'cryptoButton'));
     const measureInput = async text => { const started = performance.now(); await page.locator('#sourceText').fill(text); await page.waitForFunction(expected => document.getElementById('sourceChars').textContent === String(expected), text.length); return Math.round(performance.now() - started); };
     const performanceSamples = { ordinary: {}, dictionaryHeavy: {} };

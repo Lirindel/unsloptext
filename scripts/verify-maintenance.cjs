@@ -5,9 +5,10 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const dependencyRoots = [path.join(root, 'node_modules'), path.join(process.env.TEMP || '', 'text-unslop-qr-generator', 'node_modules')];
-const deps = dependencyRoots.find(candidate => fs.existsSync(path.join(candidate, 'playwright-core', 'package.json')));
+const deps = dependencyRoots.find(candidate => fs.existsSync(path.join(candidate, 'playwright', 'package.json')) || fs.existsSync(path.join(candidate, 'playwright-core', 'package.json')));
 if (!deps) throw new Error('Test dependencies are missing. Run npm ci.');
-const { chromium } = require(path.join(deps, 'playwright-core'));
+const playwrightModule = fs.existsSync(path.join(deps, 'playwright', 'package.json')) ? 'playwright' : 'playwright-core';
+const { chromium } = require(path.join(deps, playwrightModule));
 const { PNG } = require(path.join(deps, 'pngjs'));
 
 const maintenance = process.env.MAINTENANCE_ROOT ? path.resolve(process.env.MAINTENANCE_ROOT) : path.join(root, 'maintenance');
@@ -24,6 +25,13 @@ const parseHeaders = () => Object.fromEntries(
     .filter(line => line.startsWith('  '))
     .map(line => { const index = line.indexOf(':'); return [line.slice(0, index).trim(), line.slice(index + 1).trim()]; })
 );
+function launchBrowser() {
+  const configured = process.env.BROWSER_EXECUTABLE_PATH || process.env.CHROME_PATH;
+  const standard = typeof chromium.executablePath === 'function' ? chromium.executablePath() : '';
+  const executablePath = configured || (standard && fs.existsSync(standard) ? standard : '');
+  if (!executablePath && playwrightModule === 'playwright-core') throw new Error('No browser executable found. Set BROWSER_EXECUTABLE_PATH or install a standard Playwright browser with `npx playwright install chromium`.');
+  return chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true });
+}
 const headerMap = parseHeaders();
 const serve = () => http.createServer((request, response) => {
   const name = decodeURIComponent(request.url.split('?')[0]) === '/' ? 'index.html' : decodeURIComponent(request.url.split('?')[0]).slice(1);
@@ -66,7 +74,7 @@ async function main() {
   fs.mkdirSync(screenshotDir, { recursive: true });
   const server = serve();
   await new Promise(resolve => server.listen(4182, '127.0.0.1', resolve));
-  const browser = await chromium.launch({ executablePath: 'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe', headless: true });
+  const browser = await launchBrowser();
   try {
     const beforePath = await captureBefore(browser);
     for (const theme of ['light', 'dark']) {

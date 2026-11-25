@@ -32,7 +32,7 @@ sourceText
 - `transform()` applies mapped, deterministic cleanup stages. The map keeps cleaned ranges linked to their source ranges so a selected synonym is replaced at the exact source occurrence.
 - Invisible cleanup removes zero-width spaces and soft hyphens, converts NBSP to a normal space, and preserves meaningful joiners, variation selectors, emoji and multilingual characters.
 - Punctuation cleanup normalizes curly punctuation and em dashes without consuming line breaks; fenced-code contents remain unchanged.
-- Markdown cleanup removes formatting markers line-by-line while retaining content, URLs, paragraphs, indentation, table cells and fenced-code contents. The 60-entry dictionary is sorted by phrase length before matching.
+- Markdown cleanup removes formatting markers line-by-line while retaining content, URLs, paragraphs, indentation, table cells and fenced-code contents. The 56-entry dictionary is sorted by phrase length before matching. Nested line markers are removed in one pass.
 - `escapeHtml()` is the only path from untrusted source text to result markup. Copy reads `currentText`, never rendered HTML.
 - LocalStorage key `text-unslop-settings-v1` stores cleanup/theme preferences only. Undo history is memory-only.
 
@@ -42,15 +42,15 @@ sourceText
 index.html + robots.txt + sitemap.xml + _headers
   -> scripts/build-release.cjs
   -> dist (exactly four files)
-  -> unsloptext-v1.0.2.zip (local release candidate)
+  -> unsloptext-v1.0.2-rc.2.zip (local release candidate)
   -> scripts/verify-release.cjs
   -> release-test-results.json + screenshots/release-v1.0.2
 ```
 
-`build-release.cjs` hashes the final inline script and style and adds `font-src data:` for embedded fonts. `verify-release.cjs` serves the release with those headers, exercises Brave/Chromium at 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS px in both themes, decodes all QR codes, checks network silence during processing and captures final evidence.
+`build-release.cjs` hashes the final inline script and style and adds `font-src data:` for embedded fonts. `verify-release.cjs` serves the release with those headers, exercises a configurable Chromium-compatible browser at 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS px in both themes, decodes all QR codes, checks network silence during processing and captures final evidence.
 
-The browser suite also covers exact synonym occurrence selection, cleaned-text-to-source mapping, idempotency across all 16 cleanup-setting combinations, Unicode and fenced-code preservation, clipboard failure handling, feedback-link privacy wording and the 60-entry dictionary. `RELEASE_ROOT` can point the verifier at an extracted archive for production-equivalent validation.
+The browser suite also covers exact synonym occurrence selection, reliable cleaned-text-to-source offsets, idempotency across all 16 cleanup-setting combinations, Unicode and fenced-code preservation, clipboard failure handling, feedback-link privacy wording, dictionary quality cases and large-input handling. `RELEASE_ROOT` can point the verifier at an extracted archive for production-equivalent validation.
 
 ## Development tools
 
-Runtime dependencies are browser APIs only. Local verification uses Node.js, the project-local Playwright Core, PNG, ZXing and jsQR development packages, plus the installed Brave/Chromium browser. Graphify CLI 0.9.58 provides the ignored generated graph; `GRAPH_REPORT.md` remains the lightweight reviewable map. The footer links to the separate public feedback tracker without sending editor content.
+Runtime dependencies are browser APIs only. Local verification uses Node.js, the project-local Playwright Core, PNG, ZXing and jsQR development packages, plus a configured or standard Chromium-compatible browser. Graphify CLI 0.9.58 provides the ignored generated graph; `GRAPH_REPORT.md` remains the lightweight reviewable map. The footer links to the separate public feedback tracker without sending editor content.

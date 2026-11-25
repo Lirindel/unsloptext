@@ -2,6 +2,8 @@
 
 Updated: 2026-11-25
 
+Historical rc.1 record. Its permission and delivery statements were superseded by rc.2; the current candidate is documented in `RELEASE-REPORT-v1.0.2-rc.2.md`.
+
 ## Status
 
 This is a local, unpublished release candidate on `develop`. v1.0.1 remains the latest approved stable release: [release page](https://github.com/Lirindel/unsloptext/releases/tag/v1.0.1) and [production ZIP](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/unsloptext-v1.0.1.zip). No commit, push, merge, GitHub release, deployment, DNS change or hosting change was performed.

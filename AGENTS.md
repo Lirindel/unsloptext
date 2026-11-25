@@ -39,7 +39,7 @@ Check that displayed addresses, copied text and QR payloads match these values.
 
 ## Git and deployment
 
-- Stable branch is `main`; current v1.0.2 candidate work belongs on `develop` and should be merged only through the agreed review flow.
+- Stable branch is `main`; current v1.0.2-rc.2 candidate work belongs on `develop` and should be merged only through the agreed review flow.
 - Keep credentials out of files, logs, commits and command arguments. Inspect staged files for secrets before committing.
 - Do not configure production deployments, connect GitHub to the live site, publish, change DNS or modify hosting unless the user explicitly asks in a separate task.
 
@@ -58,7 +58,7 @@ Check that displayed addresses, copied text and QR payloads match these values.
 - Never copy source code, prompts, agent instructions, internal reports, architecture maps, Graphify data, unslop-ui configuration, test results or personal information into the public feedback repository.
 - Public-facing English must be concise, natural and product-focused. Use sentence-case headings, ordinary terminology and factual privacy statements. Avoid decorative emojis, excessive em dashes, generic marketing language and claims that UnslopText detects authorship or guarantees detector results.
 - Describe dictionary entries as writing-style or text-cleanup suggestions. Do not expose internal development tools or conversations in public copy.
-- Feedback links must not include editor contents. Tell users that GitHub issues are public and they must not submit confidential text or personal information. Do not publish changes to the public feedback repository without explicit authorization.
+- Feedback links must not include editor contents. Tell users that GitHub issues are public and they must not submit confidential text or personal information. Write access to `Datatorque/unsloptext-feedback` is confirmed, but do not publish changes there without explicit authorization.
 
 ## Reproducible local verification
 

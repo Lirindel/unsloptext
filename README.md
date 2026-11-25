@@ -8,7 +8,7 @@ Local-first cleanup for copied text. Remove unwanted formatting, invisible chara
 
 **Stable release: v1.0.1** · [Download Latest Stable Release](https://github.com/Lirindel/unsloptext/releases/latest) · [Production site](https://unsloptext.com/)
 
-The current development target is v1.0.2-rc.1. It is an unpublished release candidate, not the latest stable download.
+The current development target is v1.0.2-rc.2. It is an unpublished release candidate, not the latest stable download.
 
 ![UnslopText desktop light theme](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/03-desktop-light-filled.png)
 
@@ -16,7 +16,7 @@ The current development target is v1.0.2-rc.1. It is an unpublished release cand
 
 - Cleans invisible characters, punctuation and common Markdown markers with deterministic rules.
 - Highlights a small, reviewable vocabulary of stylistic suggestions without claiming to detect AI authorship.
-- The current development build includes a curated dictionary of 60 writing-style expressions with user-controlled alternatives.
+- The current development build includes a curated dictionary of 56 writing-style expressions with user-controlled alternatives.
 - Keeps source text, cleaned text and undo history in memory only.
 - Works in light and dark themes, with keyboard-accessible controls and a responsive editor.
 - Includes a local crypto tip modal with static QR codes and the project’s public wallet addresses.
@@ -67,6 +67,8 @@ npm ci
 npm test
 ```
 
+The browser checks use a standard Playwright browser when available. On a machine with `playwright-core`, set `BROWSER_EXECUTABLE_PATH` to a locally installed Chromium-compatible browser, or install Chromium with `npx playwright install chromium` before running the checks.
+
 The separate owner-controlled maintenance artifact is built and checked with:
 
 ```powershell
@@ -76,4 +78,4 @@ npm run test:maintenance
 
 The release verification checks the production-equivalent headers, responsive layouts, clipboard behavior, keyboard access, QR payloads, SEO, CSP, XSS escaping and network silence during text processing.
 
-Technical stable-release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). The unpublished candidate is documented separately in [RELEASE-REPORT-v1.0.2-rc.1.md](RELEASE-REPORT-v1.0.2-rc.1.md). Version history is in [CHANGELOG.md](CHANGELOG.md).
+Technical stable-release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). The unpublished candidate is documented separately in [RELEASE-REPORT-v1.0.2-rc.2.md](RELEASE-REPORT-v1.0.2-rc.2.md). Version history is in [CHANGELOG.md](CHANGELOG.md).

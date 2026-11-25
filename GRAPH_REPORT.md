@@ -10,10 +10,10 @@ This is the reviewable architecture map for the single-file project. Graphify CL
 | `sourceText` | state/input | User text; starts empty and uses the exact placeholder only |
 | `settings` | state | Cleanup toggles and system/light/dark theme preference |
 | `settingsKey` | storage key | LocalStorage preferences only |
-| `BUZZWORDS` | data | 60 reviewed writing-style expressions and user-controlled alternatives |
+| `BUZZWORDS` | data | 56 reviewed writing-style expressions and user-controlled alternatives |
 | `WALLET_ADDRESSES` | immutable data | Base, Solana and Bitcoin public addresses |
 | `update()` | controller | Rebuilds output, counters and toolbar statistics |
-| `transform()` | pipeline | Applies mapped cleanup transforms, tracks source ranges and counts changed runs |
+| `transform()` | pipeline | Applies mapped cleanup transforms, tracks reliable source ranges and counts changed runs |
 | `wordCount()` / `charCount()` | metrics | Unicode-aware word and grapheme counters |
 | `escapeHtml()` | security boundary | Escapes user text before DOM rendering |
 | `renderBuzzwords()` | renderer | Adds accessible `<mark>` suggestions |
@@ -22,7 +22,7 @@ This is the reviewable architecture map for the single-file project. Graphify CL
 | `undo()` / `pushUndo()` | state | Memory-only clear and synonym replacement recovery |
 | `toggleQr()` / `closeAllQr()` | interaction | Modal QR expansion and ARIA state |
 | `scripts/build-release.cjs` | release tool | Generates `dist` and CSP hashes |
-| `scripts/verify-release.cjs` | test tool | Browser, responsive, security, performance and QR regression checks |
+| `scripts/verify-release.cjs` | test tool | Browser, responsive, security, performance, large-input and QR regression checks |
 | `dist/` | release output | Four files only |
 
 ## Relationships
@@ -40,8 +40,8 @@ settings -> saveSettings -> LocalStorage(settingsKey)
 WALLET_ADDRESSES -> copyText
 WALLET_ADDRESSES -> inline QR SVG payloads
 cryptoDialog -> toggleQr -> closeAllQr
-index.html + metadata files -> build-release.cjs -> dist -> ZIP
-dist or RELEASE_ROOT + _headers -> verify-release.cjs -> screenshots + results
+index.html + metadata files -> build-release.cjs -> dist -> rc.2 ZIP
+dist or RELEASE_ROOT + _headers -> verify-release.cjs -> rc.2 screenshots + results
 ```
 
 ## Trust boundaries

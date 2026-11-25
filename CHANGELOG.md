@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.2-rc.2 — Unpublished
+
+- Fixed nested Markdown cleanup so repeated cleanup reaches the intended result in one pass, while preserving indentation, tabs, fenced-code content and Unicode.
+- Corrected source-range mapping for identical capture text, blocked unsafe suggestions in URLs and technical identifiers, and kept exact synonym replacement tied to the selected occurrence.
+- Reviewed the dictionary down to 56 entries, removing ambiguous expressions and correcting the alternatives for `a wealth of`.
+- Added large-input coverage and reduced unnecessary map copying and regex work. The release suite now supports a configurable browser executable and passes after a real `npm ci`.
+- Updated rc.2 release documentation. The public feedback repository has confirmed write access, but no public-repository changes were made.
+
+This is a local release candidate. It is not the latest stable release and has not been published.
+
 ## v1.0.2-rc.1 — Unpublished
 
 - Fixed exact synonym replacement for repeated and mixed dictionary expressions, including cleaned-text to source-text mapping.

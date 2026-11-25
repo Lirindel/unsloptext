@@ -4,7 +4,7 @@ Updated: 2026-11-26
 
 ## Current state
 
-UnslopText v1.0.1 remains the latest published stable release. The reviewed rc.3 implementation has been prepared locally as the v1.0.2 stable candidate on `develop`; it has not been merged, published or deployed. No merge into `main`, stable release, deployment, DNS change or Cloudflare change is part of this work.
+UnslopText v1.0.2 is now the published stable release. Tag `v1.0.2` and merge commit `a907991bd0abace97e34922389b050c9e0e05bb2` are on synchronized `main` and `develop` branches. No deployment, DNS change or Cloudflare change was made.
 
 The separately prepared maintenance page and archive remain intact and inactive. The complete pre-change backup is preserved at `backups/before-v1.0.2-rc.2-2026-11-25/`. The v1.0.1 archive, checksum, tag and release report remain unchanged.
 
@@ -33,8 +33,8 @@ The separately prepared maintenance page and archive remain intact and inactive.
 
 ## Release and rollback
 
-- Current stable release: v1.0.1. See [LATEST_RELEASE.md](LATEST_RELEASE.md) for its release URL and checksum.
-- Current local stable candidate: `unsloptext-v1.0.2.zip` and `unsloptext-v1.0.2.sha256`. They are verified locally but are not published stable downloads and have no public release URL.
+- Current stable release: [v1.0.2](https://github.com/Lirindel/unsloptext/releases/tag/v1.0.2). See [LATEST_RELEASE.md](LATEST_RELEASE.md) for its download URL and checksum.
+- Published artifact: `unsloptext-v1.0.2.zip` and `unsloptext-v1.0.2.sha256`; the tag points to the verified merge commit.
 - The accepted rc.3 archive and checksum remain preserved for comparison and rollback.
 - Previous rc.2 archive and checksum remain preserved for comparison and rollback.
 - The candidate ZIP must contain only `index.html`, `_headers`, `robots.txt` and `sitemap.xml` at its root. Archives and checksums remain ignored and are preserved locally.

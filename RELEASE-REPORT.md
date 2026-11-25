@@ -8,7 +8,7 @@ APPROVED AND PUBLISHED. The v1.0.1 GitHub Release is [available here](https://gi
 
 The separate maintenance artifact prepared after this release is local-only and is documented in `MAINTENANCE.md`. It was not committed, pushed, activated or published.
 
-The later local v1.0.2-rc.3 work is recorded separately in `RELEASE-REPORT-v1.0.2-rc.3.md`; this approved v1.0.1 report and release artifact remain unchanged.
+The later v1.0.2 stable release is recorded in `RELEASE-REPORT-v1.0.2.md`; this approved v1.0.1 report and release artifact remain unchanged.
 
 ## Implementation summary
 

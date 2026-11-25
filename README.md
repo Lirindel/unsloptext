@@ -6,9 +6,9 @@
 
 Local-first cleanup for copied text. Remove unwanted formatting, invisible characters and selected stylistic clutter without sending text to a server.
 
-**Stable release: v1.0.1** · [Download Latest Stable Release](https://github.com/Lirindel/unsloptext/releases/latest) · [Production site](https://unsloptext.com/)
+**Stable release: v1.0.2** · [Download Latest Stable Release](https://github.com/Lirindel/unsloptext/releases/latest) · [Production site](https://unsloptext.com/)
 
-The v1.0.2 stable candidate is prepared locally for final approval. v1.0.1 remains the latest published stable download until v1.0.2 is explicitly released.
+The v1.0.2 production archive is the current stable download.
 
 ![UnslopText desktop light theme](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/03-desktop-light-filled.png)
 
@@ -32,7 +32,7 @@ The v1.0.2 stable candidate is prepared locally for final approval. v1.0.1 remai
 ## Install or update
 
 1. Open [the latest stable release](https://github.com/Lirindel/unsloptext/releases/latest).
-2. Download `unsloptext-v1.0.1.zip`.
+2. Download `unsloptext-v1.0.2.zip`.
 3. Extract it. The four files are at the archive root: `index.html`, `_headers`, `robots.txt` and `sitemap.xml`.
 4. Serve or upload those files to a static host. For a local preview:
 
@@ -78,4 +78,4 @@ npm run test:maintenance
 
 The release verification checks the production-equivalent headers, responsive layouts, clipboard behavior, keyboard access, QR payloads, SEO, CSP, XSS escaping and network silence during text processing.
 
-Technical stable-release details are in [RELEASE-REPORT.md](RELEASE-REPORT.md). The locally prepared v1.0.2 candidate is documented separately in [RELEASE-REPORT-v1.0.2.md](RELEASE-REPORT-v1.0.2.md); earlier rc.3 evidence remains in [RELEASE-REPORT-v1.0.2-rc.3.md](RELEASE-REPORT-v1.0.2-rc.3.md). Version history is in [CHANGELOG.md](CHANGELOG.md).
+Technical stable-release details are in [RELEASE-REPORT-v1.0.2.md](RELEASE-REPORT-v1.0.2.md) and [LATEST_RELEASE.md](LATEST_RELEASE.md). Earlier v1.0.1 and rc.3 evidence remains documented in the repository. Version history is in [CHANGELOG.md](CHANGELOG.md).

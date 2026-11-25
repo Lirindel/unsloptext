@@ -1,12 +1,12 @@
 # Changelog
 
-## v1.0.2 — Prepared locally, not published
+## v1.0.2 — 2026-11-26
 
-- Prepared the final stable candidate from the reviewed rc.3 implementation without changing the application design or feature set.
+- Published the reviewed rc.3 implementation as the v1.0.2 stable release without changing the application design or feature set.
 - Updated the privacy-preserving Feedback link to the public issue-template selector.
 - Regenerated the production artifact, CSP hashes, screenshots and verification report.
 
-v1.0.1 remains the latest published stable release. v1.0.2 must not be presented as published until it is explicitly approved and released.
+The verified production ZIP and checksum are attached to the [v1.0.2 GitHub Release](https://github.com/Lirindel/unsloptext/releases/tag/v1.0.2).
 
 ## v1.0.2-rc.3 — Unpublished
 

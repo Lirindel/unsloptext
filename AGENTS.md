@@ -39,7 +39,7 @@ Check that displayed addresses, copied text and QR payloads match these values.
 
 ## Git and deployment
 
-- Stable branch is `main`; local v1.0.2 preparation belongs on `develop` and must be merged, published or deployed only through the agreed review flow.
+- Stable branch is `main`; release preparation belongs on `develop` and must be merged, tagged, published or deployed only through the agreed review flow.
 - Keep credentials out of files, logs, commits and command arguments. Inspect staged files for secrets before committing.
 - Do not configure production deployments, connect GitHub to the live site, publish, change DNS or modify hosting unless the user explicitly asks in a separate task.
 

@@ -4,7 +4,7 @@ Updated: 2026-11-26
 
 ## Status
 
-This is the unpublished v1.0.2-rc.3 candidate on `develop`. v1.0.1 remains the latest approved stable release. The candidate is for review in [draft PR #1](https://github.com/Lirindel/unsloptext/pull/1); it has not been merged, published as a stable release or deployed.
+This is the unpublished v1.0.2-rc.3 candidate on `develop`. Commit `dfbecc875abd91b9c9de733aaf71bc0690198ba5` is pushed for review in [draft PR #1](https://github.com/Lirindel/unsloptext/pull/1). v1.0.1 remains the latest approved stable release; rc.3 has not been merged, published as a stable release or deployed.
 
 ## Final corrections
 

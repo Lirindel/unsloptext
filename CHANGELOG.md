@@ -1,5 +1,46 @@
 # Changelog
 
+## v1.0.2 — Prepared locally, not published
+
+- Prepared the final stable candidate from the reviewed rc.3 implementation without changing the application design or feature set.
+- Updated the privacy-preserving Feedback link to the public issue-template selector.
+- Regenerated the production artifact, CSP hashes, screenshots and verification report.
+
+v1.0.1 remains the latest published stable release. v1.0.2 must not be presented as published until it is explicitly approved and released.
+
+## v1.0.2-rc.3 — Unpublished
+
+- Fixed mixed-order Markdown prefixes such as `- >`, `- ##`, `> - >` and `# >` so the intended plain text is produced in one cleanup pass.
+- Invalidated and guarded stale suggestion marks during debounced input updates, with regression coverage for rapid editing followed by synonym selection.
+- Reconciled the release suite count and refreshed candidate metadata, CSP, screenshots and the production archive.
+
+This is a local release candidate. It is not the latest stable release and has not been published.
+
+## v1.0.2-rc.2 — Unpublished
+
+- Fixed nested Markdown cleanup so repeated cleanup reaches the intended result in one pass, while preserving indentation, tabs, fenced-code content and Unicode.
+- Corrected source-range mapping for identical capture text, blocked unsafe suggestions in URLs and technical identifiers, and kept exact synonym replacement tied to the selected occurrence.
+- Reviewed the dictionary down to 56 entries, removing ambiguous expressions and correcting the alternatives for `a wealth of`.
+- Added large-input coverage and reduced unnecessary map copying and regex work. The release suite now supports a configurable browser executable and passes after a real `npm ci`.
+- Updated rc.2 release documentation. The public feedback repository has confirmed write access, but no public-repository changes were made.
+
+This is a local release candidate. It is not the latest stable release and has not been published.
+
+## v1.0.2-rc.1 — Unpublished
+
+- Fixed exact synonym replacement for repeated and mixed dictionary expressions, including cleaned-text to source-text mapping.
+- Made cleanup idempotent across all setting combinations and preserved line breaks, fenced-code contents, table tabs, NBSP conversion, combining marks and ZWJ emoji sequences.
+- Expanded the reviewed writing-style dictionary to 60 entries and improved Unicode-aware phrase boundaries and longer-phrase matching.
+- Reused Unicode segmenters, reduced transformation work and added performance coverage for ordinary and dictionary-heavy text.
+- Added the approved privacy statement, discreet public feedback link and local issue-template candidates.
+- Added project-local development dependencies, a lockfile and focused browser regression coverage.
+
+This is a local release candidate. It is not the latest stable release and has not been published.
+
+## Unreleased
+
+- Added a separately packaged, manually activated maintenance page and its local verification workflow. This is an operational artifact, not a new application release and is not included in the v1.0.1 production ZIP.
+
 ## v1.0.1 — 2026-11-25
 
 - Refined the editor layout with embedded Plus Jakarta Sans and JetBrains Mono typography.

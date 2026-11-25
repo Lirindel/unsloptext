@@ -1,18 +1,22 @@
 # Project status
 
-Updated: 2026-11-25
+Updated: 2026-11-26
 
 ## Current state
 
-UnslopText v1.0.1 is implemented on `develop` as a static local-first text cleaner. The production domain is online at [unsloptext.com](https://unsloptext.com/); a read-only browser probe currently receives its maintenance page, so this task prepared an owner-controlled update and did not publish it.
+UnslopText v1.0.1 remains the latest published stable release. The reviewed rc.3 implementation has been prepared locally as the v1.0.2 stable candidate on `develop`; it has not been merged, published or deployed. No merge into `main`, stable release, deployment, DNS change or Cloudflare change is part of this work.
 
-The editor now starts empty, uses the required placeholder, embeds Plus Jakarta Sans and JetBrains Mono, supports system-aware light/dark themes, places icon actions in bottom toolbars, provides temporary clipboard feedback and in-memory undo, and keeps the crypto tip modal and immutable QR payloads.
+The separately prepared maintenance page and archive remain intact and inactive. The complete pre-change backup is preserved at `backups/before-v1.0.2-rc.2-2026-11-25/`. The v1.0.1 archive, checksum, tag and release report remain unchanged.
 
 ## Confirmed decisions
 
-- No new framework, runtime dependency, analytics, advertising, API or external font request was added.
-- LocalStorage stores only cleanup/theme preferences. Source, result and undo history are not persisted.
-- Rule-based cleanup preserves content rather than paraphrasing. Markdown formatting is removed by explicit line-aware rules; highlighted vocabulary is a suggestion, not an AI detector.
+- The application remains a local-first single-file runtime with no analytics, advertising, API, external font request or runtime dependency.
+- LocalStorage stores cleanup and theme preferences only. Source text, cleaned text and undo history are not persisted.
+- Cleanup is deterministic and mapped back to source ranges. Suggestions are user-controlled and never claim to detect authorship.
+- The reviewed dictionary contains exactly 56 expressions. Ambiguous entries such as `testament`, `landscape`, `it is worth noting` and `plays a crucial role` were removed; `a wealth of` alternatives were corrected to grammatically safe choices.
+- Nested and mixed-order Markdown markers are removed in one pass. Leading indentation, tabs, fenced-code contents, NBSP conversion, combining marks and ZWJ sequences are preserved as required.
+- Debounced input marks older suggestion controls stale until the current render completes. Stale controls cannot open a synonym menu or apply a replacement.
+- The public feedback repository now contains only its README, three issue templates and issue-template configuration. Its issue selector is reachable, but its description/homepage still require repository-admin permission to update. The application does not include editor contents in feedback links.
 - Public wallet addresses remain unchanged:
   - EVM: `0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B`
   - Solana: `2FmW4e5ctmuYcZUUCF4CitcabdLXLKRa4dvjexEjpfZW`
@@ -20,22 +24,25 @@ The editor now starts empty, uses the required placeholder, embeds Plus Jakarta 
 
 ## Verification
 
-- 28 automated checks pass in Brave/Chromium with production-equivalent `_headers`.
-- All 16 combinations of 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS px in light/dark themes have no horizontal overflow; modal geometry passes.
-- 48 browser-rendered QR screenshots decode exactly to the three trusted addresses.
-- Keyboard synonym replacement, settings persistence, clipboard feedback, undo, XSS escaping, empty-state isolation, theme persistence and text non-persistence pass.
-- CSP, SEO metadata, JSON-LD, favicon, robots, sitemap, console errors and processing network silence pass.
-- Representative 1,000, 10,000 and 100,000-character inputs are exercised by the release suite.
-
-## Remaining limitations
-
-- Firefox, WebKit, Safari, physical mobile devices, live response headers and social crawler rendering were not verified. The live read-only probe returned HTTP 200 but showed the maintenance page rather than the application UI.
-- Wallet ownership and asset-receiving capability cannot be established by address format or QR decoding alone.
-- The dictionary remains intentionally small and rule-based. Broader contextual language quality is a v1.1.0 backlog item.
+- v1.0.2 release suite: 102 PASS, 0 FAIL, 0 SKIPPED. It covered exact replacement and source mapping, mixed-order Markdown prefixes and idempotency across all 16 cleanup-setting combinations, Unicode and indentation preservation, dictionary quality, stale debounce interactions, clipboard failures, XSS escaping, keyboard flows, settings persistence, themes, SEO, CSP, security headers and network silence during processing.
+- Responsive coverage: 16 light/dark combinations across 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS px. No horizontal overflow, clipping or modal overflow.
+- QR coverage: 48 browser-rendered cases decoded exactly to the three immutable addresses.
+- Final extracted-archive performance samples in Brave/Chromium, browser fill-to-render for the requested sizes: ordinary 1k/10k/50k/100k = 162/183/517/1356 ms; dictionary-heavy = 181/182/380/1194 ms. A 250k in-page processing case completed in 4180 ms without truncation.
+- The reproducible environment passed a real `npm ci --ignore-scripts` installation and the release suite. Browser selection is configurable through `BROWSER_EXECUTABLE_PATH` or a standard Playwright Chromium installation.
+- Maintenance suite: 93 checks passed. Maintenance screenshots remain in `screenshots/maintenance/`; the before image is kept outside the repository after verification.
 
 ## Release and rollback
 
-- Previous v1.0.0 archive and backup remain intact.
-- New deployable output is `dist/`; the v1.0.1 ZIP contains only its four root files.
-- Roll back by uploading `unsloptext-v1.0.0.zip` or the preserved `backups/before-production-2026-11-25/` source through the owner’s normal Cloudflare Pages workflow.
-- No commit, push, merge, deploy, DNS change or hosting configuration change was performed for v1.0.1.
+- Current stable release: v1.0.1. See [LATEST_RELEASE.md](LATEST_RELEASE.md) for its release URL and checksum.
+- Current local stable candidate: `unsloptext-v1.0.2.zip` and `unsloptext-v1.0.2.sha256`. They are verified locally but are not published stable downloads and have no public release URL.
+- The accepted rc.3 archive and checksum remain preserved for comparison and rollback.
+- Previous rc.2 archive and checksum remain preserved for comparison and rollback.
+- The candidate ZIP must contain only `index.html`, `_headers`, `robots.txt` and `sitemap.xml` at its root. Archives and checksums remain ignored and are preserved locally.
+- Previous v1.0.0, v1.0.1 and maintenance artifacts remain available for rollback or operational review.
+
+## Remaining limitations
+
+- Firefox, WebKit, Safari, physical mobile devices, live response headers and social crawler rendering were not verified.
+- The live read-only probe may serve the maintenance response; no claim is made about current production routing.
+- The embedded-font single-file source remains above the approximate 120 KB size target; typography and correctness were preserved.
+- The dictionary is intentionally rule-based and does not provide contextual grammar or paraphrasing.

@@ -1,0 +1,9 @@
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-Uk4Dnxyq31SHyd+v0Tgu6vmQwEyIf7D4fiwP2b2TnRs='; style-src 'sha256-VKa3NUI11llqXSOB+8W+ntxdx2Y21P2udyhKc14jAvc='; font-src data:; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+  Cache-Control: no-store, max-age=0
+  Retry-After: 3600

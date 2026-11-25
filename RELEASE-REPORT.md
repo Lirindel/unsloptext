@@ -4,7 +4,11 @@ Updated: 2026-11-25
 
 ## Release status
 
-READY FOR MANUAL DEPLOYMENT. The production domain is online, but the read-only probe currently serves its maintenance page; this update was not deployed. No commit, push, merge, DNS or hosting change was performed.
+APPROVED AND PUBLISHED. The v1.0.1 GitHub Release is [available here](https://github.com/Lirindel/unsloptext/releases/tag/v1.0.1), with the verified production ZIP at [unsloptext-v1.0.1.zip](https://github.com/Lirindel/unsloptext/releases/download/v1.0.1/unsloptext-v1.0.1.zip). The production domain is reachable, but the current read-only probe serves its maintenance page; no live deployment change is claimed here.
+
+The separate maintenance artifact prepared after this release is local-only and is documented in `MAINTENANCE.md`. It was not committed, pushed, activated or published.
+
+The later local v1.0.2-rc.3 work is recorded separately in `RELEASE-REPORT-v1.0.2-rc.3.md`; this approved v1.0.1 report and release artifact remain unchanged.
 
 ## Implementation summary
 
@@ -52,7 +56,7 @@ Required screenshots are `01-desktop-light-empty.png`, `02-desktop-dark-empty.pn
 
 ## Rollback
 
-Upload `unsloptext-v1.0.0.zip` or restore the preserved production backup through the owner’s normal Cloudflare Pages process. The v1.0.1 archive is ready for manual review and deployment.
+Upload `unsloptext-v1.0.0.zip` or restore the preserved production backup through the owner’s normal Cloudflare Pages process. The v1.0.1 archive was reviewed and attached to the GitHub Release. The separate maintenance archive remains local for owner approval.
 
 ## Future backlog
 

@@ -176,6 +176,9 @@
     footer { border-top: 1px solid var(--line); padding: 26px 0 32px; color: var(--muted); font-size: 13px; }
     .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
     .footer-row p { margin: 0; }
+    .footer-row a { color: inherit; text-underline-offset: 3px; }
+    .footer-row a:hover { color: var(--text); }
+    .feedback-note { margin-left: 8px; color: var(--faint); font-size: 12px; }
 
     .synonym-menu { position: fixed; z-index: 10; width: 204px; max-width: calc(100vw - 20px); padding: 6px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.16); }
     .synonym-menu[hidden] { display: none; }
@@ -344,7 +347,8 @@
 
   <footer>
     <div class="shell footer-row">
-      <p>Runs locally in your browser. No text is ever stored or sent to a server.</p>
+      <p>Text is processed locally in your browser and never sent to any server.</p>
+      <p><a href="https://github.com/Datatorque/unsloptext-feedback/issues/new/choose" target="_blank" rel="noopener noreferrer">Feedback</a><span class="feedback-note">Public GitHub issues: please do not share confidential text or personal information.</span></p>
     </div>
   </footer>
 
@@ -383,13 +387,61 @@
       'use strict';
       const BUZZWORDS = {
         delve: ['explore', 'examine', 'look into'],
-        tapestry: ['mix', 'story', 'fabric'],
-        testament: ['proof', 'sign', 'example'],
+        tapestry: ['mix', 'pattern', 'fabric'],
         elevate: ['raise', 'improve', 'lift'],
         foster: ['support', 'encourage', 'grow'],
-        landscape: ['field', 'context', 'setting'],
         underscore: ['emphasize', 'highlight', 'stress'],
-        moreover: ['also', 'besides', 'and']
+        moreover: ['also', 'besides', 'and'],
+        "in today's fast-paced world": ['today', 'now', 'in today’s world'],
+        'in conclusion': ['finally', 'to conclude'],
+        'a testament to': ['evidence of', 'proof of', 'shows'],
+        'pave the way': ['enable', 'prepare the way', 'clear the path'],
+        'at the forefront of': ['leading in', 'ahead in', 'leading'],
+        'in an ever-evolving landscape': ['in a changing field', 'as things change', 'today'],
+        'a wealth of': ['plenty of', 'a large amount of', 'a broad range of'],
+        'it is important to note': ['note', 'remember'],
+        'it should be noted that': ['note that', 'remember that'],
+        'needless to say': ['clearly', 'of course'],
+        'when it comes to': ['for', 'about'],
+        'in order to': ['to'],
+        'due to the fact that': ['because', 'since'],
+        'at this point in time': ['now', 'currently'],
+        'in the event that': ['if'],
+        'on a daily basis': ['daily'],
+        'on a regular basis': ['regularly'],
+        'a number of': ['several', 'many'],
+        'the majority of': ['most'],
+        'in the near future': ['soon'],
+        'in the process of': ['while', 'during'],
+        'make use of': ['use'],
+        'take into consideration': ['consider'],
+        'has the ability to': ['can'],
+        'is able to': ['can'],
+        'serves to': ['helps', 'does'],
+        'provides an opportunity to': ['lets', 'allows'],
+        'with regard to': ['about', 'regarding'],
+        'with respect to': ['about', 'regarding'],
+        'in terms of': ['about', 'for'],
+        'as a result of': ['because of', 'from'],
+        'by means of': ['by', 'through'],
+        'for the purpose of': ['to'],
+        'in the absence of': ['without'],
+        'in the context of': ['in', 'within'],
+        'in light of': ['given', 'considering'],
+        'as previously mentioned': ['as noted', 'above'],
+        'as mentioned above': ['as noted', 'earlier'],
+        'it is clear that': ['clearly'],
+        'it is evident that': ['clearly'],
+        'it is possible that': ['maybe', 'possibly'],
+        'a wide range of': ['many', 'varied'],
+        'a significant number of': ['many', 'lots of'],
+        'a variety of': ['several', 'varied'],
+        'first and foremost': ['first'],
+        'last but not least': ['lastly', 'finally'],
+        'in addition to': ['besides', 'plus'],
+        'in addition': ['also', 'besides'],
+        furthermore: ['also', 'besides'],
+        therefore: ['so', 'as a result']
       };
       const WALLET_ADDRESSES = {
         base: '0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B',
@@ -412,9 +464,12 @@
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       let settings = loadSettings();
       let currentText = '';
+      let currentMap = [];
       let currentBuzzwords = 0;
       let corrections = 0;
       let toastTimer;
+      let updateTimer = 0;
+      let renderVersion = 0;
       let menuAnchor;
       let undoStack = [];
       const iconTimers = new WeakMap();
@@ -428,6 +483,27 @@
         trash: '<path d="M5 7h14M10 4h4l1 3M8 7l.7 12h6.6L16 7M10 10v6M14 10v6"/>',
         undo: '<path d="M9 7 4 12l5 5"/><path d="M5 12h8a6 6 0 0 1 6 6"/>'
       };
+      const WORD_SEGMENTER = window.Intl?.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
+      const GRAPHEME_SEGMENTER = window.Intl?.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+      const WORD_BOUNDARY = '\\p{L}\\p{N}\\p{M}_\\u0027\\u2019';
+      const BUZZWORD_PATTERN = Object.keys(BUZZWORDS).sort((a, b) => b.length - a.length).map(escapeRegex).join('|');
+      const BUZZWORD_RE = new RegExp(`(?<![${WORD_BOUNDARY}])(${BUZZWORD_PATTERN})(?![${WORD_BOUNDARY}])`, 'giu');
+      const INVISIBLE_RE = /[\u200B\u00AD\u00A0]/gu;
+      const CURLY_QUOTE_RE = /[\u201C\u201D]/gu;
+      const CURLY_APOSTROPHE_RE = /[\u2018\u2019]/gu;
+      const EM_DASH_RE = /[^\S\r\n]*\u2014[^\S\r\n]*/gu;
+      const HORIZONTAL_SPACE_RE = /[^\S\r\n\t]{2,}/gu;
+      const MARKDOWN_PREFIX_RE = /^(\s*)(?:(?:#{1,6}[ \t]+)|(?:[-*+][ \t]+)|(?:\d+[.)][ \t]+)|(?:>[ \t]*))+/gud;
+      const IMAGE_RE = /!\[([^\]]*)\]\(([^)]+)\)/gud;
+      const LINK_RE = /\[([^\]]+)\]\(([^)]+)\)/gud;
+      const AUTO_LINK_RE = /<((?:https?:\/\/|mailto:)[^>]+)>/giud;
+      const CODE_RE = /`([^`\n]+)`/gud;
+      const BOLD_RE = /(\*\*|__)(\S(?:.*?\S)?)\1/gud;
+      const ITALIC_RE = /(?<![\p{L}\p{N}_])([*_])(?=\S)(.*?\S)\1(?![\p{L}\p{N}_])/gud;
+      const TABLE_OPEN_RE = /^(\s*)\|/gud;
+      const TABLE_CLOSE_RE = /\|(?=\s*$)/gu;
+      const TABLE_SEPARATOR_RE = /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/u;
+      const TABLE_CELL_RE = /[^\S\r\n]*\|[^\S\r\n]*/gu;
 
       function loadSettings() {
         try {
@@ -453,82 +529,187 @@
       }
       function wordCount(value) {
         if (!value.trim()) return 0;
-        if (window.Intl?.Segmenter) {
-          const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
+        if (WORD_SEGMENTER) {
           let count = 0;
-          for (const part of segmenter.segment(value)) if (part.isWordLike) count += 1;
+          for (const part of WORD_SEGMENTER.segment(value)) if (part.isWordLike) count += 1;
           return count;
         }
         return (value.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu) || []).length;
       }
       function charCount(value) {
         if (!value) return 0;
-        if (window.Intl?.Segmenter) return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value)].length;
+        if (GRAPHEME_SEGMENTER) { let count = 0; for (const _ of GRAPHEME_SEGMENTER.segment(value)) count += 1; return count; }
         return Array.from(value).length;
       }
-      function countChangedRuns(before, after) {
-        if (before === after) return 0;
-        const length = Math.min(before.length, after.length);
-        let runs = Math.abs(before.length - after.length) ? 1 : 0;
-        let inRun = false;
-        for (let i = 0; i < length; i += 1) {
-          const different = before[i] !== after[i];
-          if (different && !inRun) runs += 1;
-          inRun = different;
+      function createSourceMap(value) {
+        const map = new Array(value.length);
+        for (let index = 0; index < value.length; index += 1) map[index] = index;
+        return map;
+      }
+      function appendMappedRange(output, outputMap, text, map, start, end) {
+        output.push(text.slice(start, end));
+        for (let index = start; index < end; index += 1) outputMap.push(map[index]);
+      }
+      function mappedCapture(match, inputMap, group) {
+        const text = match[group] || '';
+        if (!text) return [];
+        const indices = match.indices?.[group];
+        if (!indices) return [];
+        const mapped = [];
+        for (let index = indices[0]; index < indices[1]; index += 1) mapped.push(inputMap[index]);
+        return mapped;
+      }
+      function createInsertedMap(match, inputMap, firstGroup, secondGroup) {
+        const anchor = inputMap[match.index] ?? 0;
+        const mapped = mappedCapture(match, inputMap, firstGroup);
+        mapped.push(anchor, anchor);
+        for (const sourceIndex of mappedCapture(match, inputMap, secondGroup)) mapped.push(sourceIndex);
+        mapped.push(anchor);
+        return mapped;
+      }
+      function replaceMapped(input, inputMap, regex, replacer) {
+        const output = [];
+        const outputMap = [];
+        let last = 0;
+        let changes = 0;
+        regex.lastIndex = 0;
+        let match = regex.exec(input);
+        if (!match) return { text: input, map: inputMap, changes: 0 };
+        while (match) {
+          appendMappedRange(output, outputMap, input, inputMap, last, match.index);
+          const result = replacer(match, inputMap);
+          const text = typeof result === 'string' ? result : result.text;
+          const map = typeof result === 'string' ? [] : result.map;
+          if (text !== match[0]) changes += 1;
+          if (map.length === text.length) {
+            output.push(text); for (const sourceIndex of map) outputMap.push(sourceIndex);
+          } else {
+            const anchor = inputMap[match.index] ?? inputMap[Math.max(0, match.index - 1)] ?? 0;
+            output.push(text); for (let index = 0; index < text.length; index += 1) outputMap.push(anchor);
+          }
+          last = match.index + match[0].length;
+          if (match[0].length === 0) regex.lastIndex += 1;
+          match = regex.exec(input);
         }
-        return Math.max(1, runs);
+        appendMappedRange(output, outputMap, input, inputMap, last, input.length);
+        return { text: output.join(''), map: outputMap, changes };
       }
-      function stripInvisible(value) {
-        return value.replace(/[\u200B\u00AD]/gu, '').replace(/\u00A0/gu, ' ');
+      function combineMapped(first, second) { return { text: second.text, map: second.map, changes: first.changes + second.changes }; }
+      function stripInvisibleMapped(value, map) { return replaceMapped(value, map, INVISIBLE_RE, match => match[0] === '\u00A0' ? ' ' : ''); }
+      function normalizeLineMapped(value, map) {
+        const indentation = value.match(/^[ \t]*/u)?.[0] || '';
+        const indentationMap = map.slice(0, indentation.length);
+        let result = { text: value.slice(indentation.length), map: map.slice(indentation.length), changes: 0 };
+        result = combineMapped(result, replaceMapped(result.text, result.map, CURLY_QUOTE_RE, () => '"'));
+        result = combineMapped(result, replaceMapped(result.text, result.map, CURLY_APOSTROPHE_RE, () => "'"));
+        result = combineMapped(result, replaceMapped(result.text, result.map, EM_DASH_RE, () => ' - '));
+        result = combineMapped(result, replaceMapped(result.text, result.map, HORIZONTAL_SPACE_RE, () => ' '));
+        return { text: indentation + result.text, map: indentationMap.concat(result.map), changes: result.changes };
       }
-      function normalizePunctuation(value) {
-        return value
-          .replace(/[\u201C\u201D]/gu, '"')
-          .replace(/[\u2018\u2019]/gu, "'")
-          .replace(/\s*\u2014\s*/gu, ' - ')
-          .replace(/[^\S\r\n]+/gu, ' ');
-      }
-      function stripMarkdown(value) {
+      function normalizePunctuationMapped(value, map) {
         let inFence = false;
-        return value.split('\n').map((line) => {
-          if (/^\s*```/u.test(line)) { inFence = !inFence; return ''; }
-          if (inFence) return line;
-          let output = line
-            .replace(/^\s{0,3}#{1,6}\s+/u, '')
-            .replace(/^(\s*)(?:[-*+]\s+|\d+[.)]\s+)/u, '$1')
-            .replace(/^\s*>\s?/u, '')
-            .replace(/!\[([^\]]*)\]\(([^)]+)\)/gu, '$1 ($2)')
-            .replace(/\[([^\]]+)\]\(([^)]+)\)/gu, '$1 ($2)')
-            .replace(/<((?:https?:\/\/|mailto:)[^>]+)>/giu, '$1')
-            .replace(/`([^`\n]+)`/gu, '$1')
-            .replace(/(\*\*|__)(\S(?:.*?\S)?)\1/gu, '$2')
-            .replace(/(?<![\w])([*_])(?=\S)(.*?\S)\1(?![\w])/gu, '$2');
-          if (/^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/u.test(output)) return '';
-          if (/^\s*\|.*\|\s*$/u.test(output)) output = output.trim().replace(/^\|/u, '').replace(/\|$/u, '').replace(/\s*\|\s*/gu, '\t');
-          return output;
-        }).join('\n');
+        const output = [];
+        const outputMap = [];
+        let changes = 0;
+        let lineStart = 0;
+        for (let index = 0; index <= value.length; index += 1) {
+          if (index !== value.length && value[index] !== '\n') continue;
+          const line = value.slice(lineStart, index);
+          const lineMap = map.slice(lineStart, index);
+          if (/^\s*```/u.test(line)) {
+            inFence = !inFence; output.push(line); for (const sourceIndex of lineMap) outputMap.push(sourceIndex);
+          } else if (inFence) {
+            output.push(line); for (const sourceIndex of lineMap) outputMap.push(sourceIndex);
+          } else {
+            const current = normalizeLineMapped(line, lineMap);
+            output.push(current.text); for (const sourceIndex of current.map) outputMap.push(sourceIndex); changes += current.changes;
+          }
+          if (index < value.length) { output.push('\n'); outputMap.push(map[index]); }
+          lineStart = index + 1;
+        }
+        return { text: output.join(''), map: outputMap, changes };
+      }
+      function stripMarkdownMapped(value, map) {
+        let inFence = false;
+        const output = [];
+        const outputMap = [];
+        let changes = 0;
+        let lineStart = 0;
+        for (let index = 0; index <= value.length; index += 1) {
+          if (index !== value.length && value[index] !== '\n') continue;
+          const line = value.slice(lineStart, index);
+          const lineMap = map.slice(lineStart, index);
+          if (/^\s*```/u.test(line)) {
+            inFence = !inFence; output.push(line); for (const sourceIndex of lineMap) outputMap.push(sourceIndex);
+          } else if (inFence) {
+            output.push(line); for (const sourceIndex of lineMap) outputMap.push(sourceIndex);
+          } else {
+            let current = { text: line, map: lineMap, changes: 0 };
+            current = combineMapped(current, replaceMapped(current.text, current.map, MARKDOWN_PREFIX_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
+            current = combineMapped(current, replaceMapped(current.text, current.map, IMAGE_RE, match => ({ text: `${match[1]} (${match[2]})`, map: createInsertedMap(match, current.map, 1, 2) })));
+            current = combineMapped(current, replaceMapped(current.text, current.map, LINK_RE, match => ({ text: `${match[1]} (${match[2]})`, map: createInsertedMap(match, current.map, 1, 2) })));
+            current = combineMapped(current, replaceMapped(current.text, current.map, AUTO_LINK_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
+            current = combineMapped(current, replaceMapped(current.text, current.map, CODE_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
+            current = combineMapped(current, replaceMapped(current.text, current.map, BOLD_RE, match => ({ text: match[2], map: mappedCapture(match, current.map, 2) })));
+            current = combineMapped(current, replaceMapped(current.text, current.map, ITALIC_RE, match => ({ text: match[2], map: mappedCapture(match, current.map, 2) })));
+            if (TABLE_SEPARATOR_RE.test(current.text)) current = { text: '', map: [], changes: current.changes + 1 };
+            else if (/^\s*\|.*\|\s*$/u.test(current.text)) {
+              current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_OPEN_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
+              current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_CLOSE_RE, () => ''));
+              current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_CELL_RE, () => '\t'));
+            }
+            output.push(current.text); for (const sourceIndex of current.map) outputMap.push(sourceIndex); changes += current.changes;
+          }
+          if (index < value.length) { output.push('\n'); outputMap.push(map[index]); }
+          lineStart = index + 1;
+        }
+        return { text: output.join(''), map: outputMap, changes };
       }
       function escapeRegex(value) { return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'); }
       function escapeHtml(value) { return value.replace(/[&<>"']/gu, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
-      function renderBuzzwords(value) {
-        let html = escapeHtml(value);
-        const terms = Object.keys(BUZZWORDS).sort((a, b) => b.length - a.length).map(escapeRegex).join('|');
-        const re = new RegExp(`(?<![\\p{L}\\p{N}_])(${terms})(?![\\p{L}\\p{N}_])`, 'giu');
+      function isSafeSuggestion(value, start, end, map, sourceValue) {
+        const technicalContext = /[A-Za-z0-9_./:@?#&=%+~\-]/u;
+        const sourceStart = map[start] ?? start;
+        const sourceEnd = (map[end - 1] ?? sourceStart) + 1;
+        const markdownTarget = sourceValue?.[sourceStart - 2] === ']' && sourceValue?.[sourceStart - 1] === '(' && sourceValue?.[sourceEnd] === ')';
+        return !technicalContext.test(value[start - 1] || '') && !technicalContext.test(value[end] || '') && !markdownTarget;
+      }
+      function comparableSuggestion(value) {
+        return value.replace(/[\u200B\u00AD]/gu, '').replace(/\u00A0/gu, ' ').replace(/[\u2018\u2019]/gu, "'").toLocaleLowerCase();
+      }
+      function renderBuzzwords(value, map, sourceValue) {
+        BUZZWORD_RE.lastIndex = 0;
+        let html = '';
+        let cursor = 0;
         let found = 0;
-        html = html.replace(re, (match) => { const occurrence = found; found += 1; return `<mark class="buzzword" tabindex="0" role="button" data-word="${match.toLowerCase()}" data-occurrence="${occurrence}">${match}</mark>`; });
+        const occurrences = new Map();
+        value.replace(BUZZWORD_RE, (match, _term, offset) => {
+          html += escapeHtml(value.slice(cursor, offset));
+          if (!isSafeSuggestion(value, offset, offset + match.length, map, sourceValue)) {
+            html += escapeHtml(match); cursor = offset + match.length; return match;
+          }
+          const word = match.toLowerCase();
+          const occurrence = occurrences.get(word) || 0;
+          occurrences.set(word, occurrence + 1);
+          const sourceStart = map[offset] ?? offset;
+          const sourceEnd = (map[offset + match.length - 1] ?? sourceStart + match.length - 1) + 1;
+          html += `<mark class="buzzword" tabindex="0" role="button" data-word="${escapeHtml(word)}" data-occurrence="${occurrence}" data-source-start="${sourceStart}" data-source-end="${sourceEnd}">${escapeHtml(match)}</mark>`;
+          found += 1; cursor = offset + match.length;
+          return match;
+        });
+        html += escapeHtml(value.slice(cursor));
         return { html, found };
       }
       function transform(value) {
-        let output = value;
-        let changes = 0;
-        const apply = (fn) => { const next = fn(output); if (next !== output) changes += countChangedRuns(output, next); output = next; };
-        if (settings.invisible) apply(stripInvisible);
-        if (settings.punctuation) apply(normalizePunctuation);
-        if (settings.markdown) apply(stripMarkdown);
-        currentText = output;
-        const rendered = settings.buzzwords ? renderBuzzwords(output) : { html: escapeHtml(output), found: 0 };
+        let mapped = { text: value, map: createSourceMap(value), changes: 0 };
+        if (settings.invisible) mapped = combineMapped(mapped, stripInvisibleMapped(mapped.text, mapped.map));
+        if (settings.punctuation) mapped = combineMapped(mapped, normalizePunctuationMapped(mapped.text, mapped.map));
+        if (settings.markdown) mapped = combineMapped(mapped, stripMarkdownMapped(mapped.text, mapped.map));
+        currentText = mapped.text;
+        currentMap = mapped.map;
+        const rendered = settings.buzzwords ? renderBuzzwords(mapped.text, mapped.map, value) : { html: escapeHtml(mapped.text), found: 0 };
         currentBuzzwords = rendered.found;
-        corrections = changes;
+        corrections = mapped.changes;
         return rendered.html;
       }
       function updateStats(value) {
@@ -539,17 +720,35 @@
         document.getElementById('correctionCount').textContent = corrections;
         document.getElementById('suggestionCount').textContent = currentBuzzwords;
       }
-      function update() {
-        const value = source.value;
+      function invalidateSuggestions() {
+        renderVersion += 1;
+        result.setAttribute('aria-busy', 'true');
         closeMenu();
+        result.querySelectorAll('.buzzword').forEach(mark => { mark.setAttribute('aria-disabled', 'true'); mark.tabIndex = -1; mark.dataset.renderVersion = 'stale'; });
+      }
+      function update() {
+        invalidateSuggestions();
+        const version = renderVersion;
+        const value = source.value;
         if (!value) {
-          currentText = ''; currentBuzzwords = 0; corrections = 0;
-          empty.hidden = false; result.hidden = true; copyButton.disabled = true;
+          currentText = ''; currentMap = []; currentBuzzwords = 0; corrections = 0;
+          empty.hidden = false; result.hidden = true; copyButton.disabled = true; result.setAttribute('aria-busy', 'false');
           updateStats(''); return;
         }
         result.innerHTML = transform(value);
+        result.querySelectorAll('.buzzword').forEach(mark => { mark.dataset.renderVersion = String(version); mark.removeAttribute('aria-disabled'); mark.tabIndex = 0; });
+        result.setAttribute('aria-busy', 'false');
         empty.hidden = true; result.hidden = false; copyButton.disabled = !currentText;
         updateStats(value);
+      }
+      function scheduleUpdate() {
+        invalidateSuggestions();
+        window.clearTimeout(updateTimer);
+        updateTimer = window.setTimeout(() => { updateTimer = 0; update(); }, 150);
+      }
+      function flushUpdate() {
+        if (!updateTimer) return;
+        window.clearTimeout(updateTimer); updateTimer = 0; update();
       }
       function showToast(message) {
         clearTimeout(toastTimer); toast.textContent = message; toast.hidden = false;
@@ -592,6 +791,7 @@
         undoStack.push(value); if (undoStack.length > 10) undoStack.shift(); undoButton.hidden = false;
       }
       function undo() {
+        flushUpdate();
         const previous = undoStack.pop(); if (previous == null) return;
         source.value = previous; update(); source.focus(); undoButton.hidden = undoStack.length === 0; showToast('Last change undone');
       }
@@ -609,7 +809,13 @@
         menu.hidden = true; synonymOptions.replaceChildren();
       }
       function openMenu(mark) {
-        menuAnchor = mark; menu.dataset.activeWord = mark.dataset.word; menu.dataset.occurrence = mark.dataset.occurrence || '0';
+        if (!mark.isConnected || mark.getAttribute('aria-disabled') === 'true' || mark.dataset.renderVersion !== String(renderVersion)) return;
+        menuAnchor = mark;
+        menu.dataset.activeWord = mark.dataset.word;
+        menu.dataset.occurrence = mark.dataset.occurrence || '0';
+        menu.dataset.sourceStart = mark.dataset.sourceStart || '';
+        menu.dataset.sourceEnd = mark.dataset.sourceEnd || '';
+        menu.dataset.activeText = mark.textContent || mark.dataset.word;
         synonymOptions.replaceChildren();
         (BUZZWORDS[mark.dataset.word] || []).forEach((synonym) => {
           const option = document.createElement('button'); option.className = 'synonym-option'; option.type = 'button'; option.role = 'menuitem'; option.dataset.synonym = synonym; option.textContent = synonym; synonymOptions.append(option);
@@ -628,12 +834,20 @@
         return replacement;
       }
       function replaceBuzzword(synonym) {
-        const active = menu.dataset.activeWord; const occurrence = Number(menu.dataset.occurrence || 0); if (!active) return;
-        const re = new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegex(active)}(?![\\p{L}\\p{N}_])`, 'giu');
-        let index = 0; let replaced = false; const previous = source.value;
-        source.value = source.value.replace(re, (match) => { if (index++ !== occurrence) return match; replaced = true; return preserveCase(match, synonym); });
-        if (!replaced) source.value = source.value.replace(re, (match) => { if (replaced) return match; replaced = true; return preserveCase(match, synonym); });
-        if (replaced) { pushUndo(previous); closeMenu(); update(); source.focus(); showToast('Suggestion applied'); }
+        const active = menu.dataset.activeWord;
+        const start = Number(menu.dataset.sourceStart);
+        const end = Number(menu.dataset.sourceEnd);
+        if (!active || !Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > source.value.length) {
+          closeMenu(); showToast('Suggestion unavailable'); return;
+        }
+        const previous = source.value;
+        const selected = menu.dataset.activeText || active;
+        if (comparableSuggestion(previous.slice(start, end)) !== comparableSuggestion(selected)) {
+          closeMenu(); showToast('Suggestion unavailable'); return;
+        }
+        const replacement = preserveCase(selected, synonym);
+        source.value = `${previous.slice(0, start)}${replacement}${previous.slice(end)}`;
+        pushUndo(previous); closeMenu(); update(); source.focus(); showToast('Suggestion applied');
       }
       document.querySelectorAll('input[data-setting]').forEach((input) => {
         input.checked = Boolean(settings[input.dataset.setting]);
@@ -641,12 +855,12 @@
       });
       themeButton.addEventListener('click', () => { settings.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; saveSettings(); applyTheme(); });
       systemTheme.addEventListener?.('change', () => { if (settings.theme === 'system') applyTheme(); });
-      source.addEventListener('input', update);
-      clearButton.addEventListener('click', () => { if (!source.value) { showToast('Nothing to clear'); return; } pushUndo(source.value); source.value = ''; update(); source.focus(); showToast('Text cleared. Undo is available.'); });
+      source.addEventListener('input', scheduleUpdate);
+      clearButton.addEventListener('click', () => { flushUpdate(); if (!source.value) { showToast('Nothing to clear'); return; } pushUndo(source.value); source.value = ''; update(); source.focus(); showToast('Text cleared. Undo is available.'); });
       undoButton.addEventListener('click', undo);
       pasteButton.addEventListener('click', pasteText);
       copyButton.dataset.defaultIcon = 'copy';
-      copyButton.addEventListener('click', () => copyText(currentText, copyButton));
+      copyButton.addEventListener('click', () => { flushUpdate(); copyText(currentText, copyButton); });
       document.querySelectorAll('.copy-wallet').forEach((button) => button.addEventListener('click', () => copyText(WALLET_ADDRESSES[button.dataset.wallet], button, 'Wallet address copied')));
       document.querySelectorAll('.qr-toggle').forEach((button) => button.addEventListener('click', () => toggleQr(button)));
       result.addEventListener('click', (event) => { const mark = event.target.closest('.buzzword'); if (mark) openMenu(mark); });

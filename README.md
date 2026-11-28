@@ -87,7 +87,11 @@ UnSlopText is free and open source. If you find it useful, consider supporting t
 
 ```powershell
 **Base / Arbitrum / Ethereum:** 0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B
+```
+```powershell
 **Solana:** 2FmW4e5ctmuYcZUUCF4CitcabdLXLKRa4dvjexEjpfZW
+```
+```powershell
 **Bitcoin:** bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6
 ```
 

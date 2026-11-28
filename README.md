@@ -85,9 +85,11 @@ Technical stable-release details are in [RELEASE-REPORT-v1.0.2.md](RELEASE-REPOR
 ## Support
 UnSlopText is free and open source. If you find it useful, consider supporting the project:
 
-**Base / Arbitrum / Ethereum:** `0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B`
-**Solana:** `2FmW4e5ctmuYcZUUCF4CitcabdLXLKRa4dvjexEjpfZW`
-**Bitcoin:** `bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6`
+```powershell
+**Base / Arbitrum / Ethereum:** 0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B
+**Solana:** 2FmW4e5ctmuYcZUUCF4CitcabdLXLKRa4dvjexEjpfZW
+**Bitcoin:** bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6
+```
 
 Every donation helps keep the project alive. Thank you!
 

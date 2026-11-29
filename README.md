@@ -82,6 +82,11 @@ The release verification checks the production-equivalent headers, responsive la
 
 Technical stable-release details are in [RELEASE-REPORT-v1.0.2.md](RELEASE-REPORT-v1.0.2.md) and [LATEST_RELEASE.md](LATEST_RELEASE.md). Earlier v1.0.1 and rc.3 evidence remains documented in the repository. Version history is in [CHANGELOG.md](CHANGELOG.md).
 
+## Feedback
+
+Found a bug? Have a feature request?
+https://github.com/Datatorque/unsloptext-feedback
+
 ## Support
 UnSlopText is free and open source. If you find it useful, consider supporting the project:
 
@@ -99,11 +104,6 @@ bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6
 ```
 
 Every donation helps keep the project alive. Thank you!
-
-## Feedback
-
-Found a bug? Have a feature request?
-[Open an issue] https://github.com/Datatorque/unsloptext-feedback
 
 ## License
 MIT

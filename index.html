@@ -135,13 +135,21 @@
     .panel-title { font-size: 14px; font-weight: 600; }
     .text-input, .result-wrap { flex: 1; min-width: 0; min-height: 0; }
     .text-input { position: relative; }
-    .input-mirror { position: absolute; top: 0; left: 0; right: 12px; bottom: 0; z-index: 1; overflow: hidden; pointer-events: none; padding: 24px 20px; white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.68; font-size: 16px; color: transparent; }
+    .input-mirror {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; box-sizing: border-box; margin: 0; border: 0;
+      overflow-x: hidden; overflow-y: scroll; scrollbar-gutter: stable; scrollbar-color: transparent transparent; pointer-events: none;
+      padding: 24px 20px; font-family: var(--sans); font-size: 16px; line-height: 1.68; letter-spacing: normal; word-spacing: normal;
+      font-kerning: none; font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: break-word; color: transparent;
+    }
+    .input-mirror::-webkit-scrollbar { width: 12px; background: transparent; }
+    .input-mirror::-webkit-scrollbar-thumb { background: transparent; }
     .input-mirror .replaced { background: color-mix(in srgb, var(--line-strong) 45%, transparent); border-radius: 3px; color: transparent; cursor: pointer; pointer-events: auto; text-decoration: underline dotted; text-decoration-color: var(--faint); text-underline-offset: 3px; }
     .input-mirror .replaced:hover { background: var(--line-strong); }
     textarea {
       display: block; width: 100%; height: 100%; min-height: 330px; resize: none; border: 0; outline: 0;
-      min-width: 0; padding: 24px 20px; color: var(--text); background: transparent; line-height: 1.68; font-size: 16px;
-      scrollbar-gutter: stable; scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+      min-width: 0; margin: 0; padding: 24px 20px; color: var(--text); background: transparent; font-family: var(--sans); line-height: 1.68; font-size: 16px;
+      letter-spacing: normal; word-spacing: normal; font-kerning: none; font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: break-word;
+      overflow-x: hidden; overflow-y: scroll; box-sizing: border-box; scrollbar-gutter: stable; scrollbar-color: var(--scroll-thumb) var(--scroll-track);
     }
     textarea::placeholder { color: var(--placeholder); }
     .result-wrap { position: relative; }
@@ -702,12 +710,17 @@
         let html = ''; let cursor = 0;
         for (const item of items) {
           html += escapeHtml(value.slice(cursor, item.start));
-          html += `<span class="replaced" tabindex="0" role="button" data-start="${item.start}" title="Replaced in output — click to revert">${escapeHtml(item.original)}</span>`;
+          const tooltip = escapeHtml(`Replaced "${item.original}" → "${item.replacement}" (click to revert)`);
+          html += `<span class="replaced" tabindex="0" role="button" data-start="${item.start}" title="${tooltip}">${escapeHtml(item.original)}</span>`;
           cursor = item.end;
         }
         html += escapeHtml(value.slice(cursor)) + '\n';
         inputMirror.innerHTML = html;
+        syncMirrorScroll();
+      }
+      function syncMirrorScroll() {
         inputMirror.scrollTop = source.scrollTop;
+        inputMirror.scrollLeft = source.scrollLeft;
       }
       function revertOverride(start) {
         const before = overrides.length;
@@ -819,7 +832,11 @@
       themeButton.addEventListener('click', () => { settings.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; saveSettings(); applyTheme(); });
       systemTheme.addEventListener?.('change', () => { if (settings.theme === 'system') applyTheme(); });
       source.addEventListener('input', () => { overrides = []; scheduleUpdate(); });
-      source.addEventListener('scroll', () => { inputMirror.scrollTop = source.scrollTop; });
+      source.addEventListener('scroll', syncMirrorScroll);
+      window.addEventListener('resize', syncMirrorScroll);
+      window.visualViewport?.addEventListener('resize', syncMirrorScroll);
+      window.visualViewport?.addEventListener('scroll', syncMirrorScroll);
+      source.addEventListener('input', syncMirrorScroll);
       inputMirror.addEventListener('click', (event) => { const span = event.target.closest('.replaced'); if (span) revertOverride(Number(span.dataset.start)); });
       inputMirror.addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.replaced')) { event.preventDefault(); revertOverride(Number(event.target.dataset.start)); } });
       copyButton.dataset.defaultIcon = 'copy';

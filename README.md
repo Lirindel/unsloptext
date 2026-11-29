@@ -100,5 +100,10 @@ bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6
 
 Every donation helps keep the project alive. Thank you!
 
+## Feedback
+
+Found a bug? Have a feature request?
+[Open an issue] https://github.com/Datatorque/unsloptext-feedback
+
 ## License
 MIT

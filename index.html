@@ -90,7 +90,7 @@
       outline: 3px solid var(--text);
       outline-offset: 2px;
     }
-    .shell { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
+    .shell { width: min(1040px, calc(100% - 48px)); max-width: 1040px; margin: 0 auto; }
 
     header {
       border-bottom: 1px solid var(--line);
@@ -117,9 +117,7 @@
     }
     .button:hover:not(:disabled) { background: var(--surface-muted); border-color: var(--text); }
     .button:active:not(:disabled) { transform: translateY(1px); }
-    .button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
-    .button.primary:hover:not(:disabled) { background: #393939; border-color: #393939; }
-    html[data-theme="dark"] .button.primary:hover:not(:disabled) { background: #d7d7d2; border-color: #d7d7d2; }
+    .button.primary { background: var(--surface-muted); border-color: var(--line-strong); color: var(--text); }
     .button.small { min-height: 36px; padding: 0 11px; font-size: 13px; }
     .icon-button { width: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center; }
     .icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
@@ -127,14 +125,19 @@
     .button:disabled { color: var(--disabled-text); background: var(--disabled-bg); border-color: var(--disabled-line); }
 
     main { padding: 42px 0 52px; }
-    .intro { display: flex; align-items: end; justify-content: space-between; gap: 36px; margin-bottom: 26px; }
+    .intro { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
     h1 { font-size: clamp(38px, 4.7vw, 58px); line-height: 1.04; letter-spacing: -.02em; margin: 0; font-weight: 700; }
     .intro-copy { max-width: 450px; color: var(--muted); margin: 0; font-size: 15px; line-height: 1.65; }
-    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 1040px; margin: 0 auto; }
+    .controls-section { max-width: 1040px; margin-left: auto; margin-right: auto; }
     .panel { min-width: 0; min-height: 464px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: visible; display: flex; flex-direction: column; }
     .panel-header { min-width: 0; min-height: 58px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 20px; }
     .panel-title { font-size: 14px; font-weight: 600; }
     .text-input, .result-wrap { flex: 1; min-width: 0; min-height: 0; }
+    .text-input { position: relative; }
+    .input-mirror { position: absolute; top: 0; left: 0; right: 12px; bottom: 0; z-index: 1; overflow: hidden; pointer-events: none; padding: 24px 20px; white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.68; font-size: 16px; color: transparent; }
+    .input-mirror .replaced { background: color-mix(in srgb, var(--line-strong) 45%, transparent); border-radius: 3px; color: transparent; cursor: pointer; pointer-events: auto; text-decoration: underline dotted; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+    .input-mirror .replaced:hover { background: var(--line-strong); }
     textarea {
       display: block; width: 100%; height: 100%; min-height: 330px; resize: none; border: 0; outline: 0;
       min-width: 0; padding: 24px 20px; color: var(--text); background: transparent; line-height: 1.68; font-size: 16px;
@@ -174,11 +177,14 @@
     .note-row p { margin: 0; }
 
     footer { border-top: 1px solid var(--line); padding: 26px 0 32px; color: var(--muted); font-size: 13px; }
-    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-    .footer-row p { margin: 0; }
-    .footer-row a { color: inherit; text-underline-offset: 3px; }
-    .footer-row a:hover { color: var(--text); }
-    .feedback-note { margin-left: 8px; color: var(--faint); font-size: 12px; }
+    .footer-stack { display: grid; gap: 8px; }
+    .footer-stack p { margin: 0; }
+    .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .footer-links a { color: inherit; text-underline-offset: 3px; }
+    .footer-links a:hover { color: var(--text); }
+    .source-link { display: inline-flex; align-items: center; gap: 6px; }
+    .source-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .feedback-note { color: var(--faint); font-size: 12px; }
 
     .synonym-menu { position: fixed; z-index: 10; width: 204px; max-width: calc(100vw - 20px); padding: 6px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.16); }
     .synonym-menu[hidden] { display: none; }
@@ -192,21 +198,6 @@
     .modal-header h2 { font-size: 20px; letter-spacing: -.025em; margin: 0 0 3px; }
     .modal-header p { margin: 0; color: var(--muted); font-size: 13px; }
     .modal-body { padding: 18px 22px 22px; }
-    .wallet-list { display: grid; gap: 9px; }
-    .wallet { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 13px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 13px 14px; }
-    .wallet-details { min-width: 0; }
-    .wallet-actions { display: flex; gap: 7px; justify-content: flex-end; }
-    .wallet-network { color: var(--muted); font-size: 12px; margin-bottom: 3px; }
-    .wallet-currency { font-weight: 700; font-size: 14px; }
-    .wallet-address { display: block; color: var(--text); font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .01em; line-height: 1.65; margin-top: 8px; overflow-wrap: anywhere; word-break: break-word; }
-    .wallet-qr-shell { grid-column: 1 / -1; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .2s ease, opacity .2s ease; }
-    .wallet-qr-shell[aria-hidden="true"] { visibility: hidden; }
-    .wallet-qr-shell[aria-hidden="false"] { max-height: 360px; opacity: 1; }
-    .wallet-qr-inner { min-height: 0; }
-    .wallet-qr { display: grid; justify-items: center; gap: 8px; margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-    .wallet-qr svg { display: block; width: min(220px, 100%); height: auto; image-rendering: pixelated; }
-    .wallet-qr-note { max-width: 100%; margin: 0; color: #303430; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; text-align: center; }
-    .modal-footnote { margin: 15px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; padding: 10px 13px; border: 1px solid #333; border-radius: 7px; color: #fff; background: #222; font-size: 13px; box-shadow: 0 7px 22px rgba(0,0,0,.18); }
     .toast[hidden] { display: none; }
 
@@ -214,8 +205,8 @@
       .shell { width: min(100% - 32px, 680px); }
       .topbar { min-height: 68px; }
       main { padding: 38px 0 52px; }
-      .intro { display: block; margin-bottom: 23px; }
-      .intro-copy { margin-top: 17px; }
+      .intro { display: block; margin-bottom: 22px; }
+      .intro-copy { margin-top: 12px; }
       .editor-grid { grid-template-columns: minmax(0, 1fr); }
       .panel, .panel-header { min-width: 0; }
       .panel { min-height: 390px; }
@@ -223,7 +214,7 @@
       .controls-section { display: block; }
       .toggle-list { justify-content: start; margin-top: 15px; }
       .note-row { display: block; }
-      .footer-row { display: block; }
+      .footer-links { line-height: 1.7; }
     }
     @media (max-width: 500px) {
       .shell { width: calc(100vw - 24px); max-width: calc(100vw - 24px); }
@@ -234,11 +225,6 @@
       textarea, .result-content { padding: 20px 15px; }
       .stats-bar { padding-left: 15px; padding-right: 11px; }
       .stats { gap: 9px; }
-      .wallet { grid-template-columns: 1fr; }
-      .wallet-actions { width: 100%; }
-      .wallet-actions .button { width: auto; flex: 1; }
-      .modal-header, .modal-body { padding-left: 16px; padding-right: 16px; }
-      .wallet-address { font-size: 13px; }
     }
     @media (max-width: 380px) {
       .topbar { flex-wrap: wrap; gap: 10px; }
@@ -253,7 +239,7 @@
     .modal-header { position: sticky; top: 0; z-index: 1; background: var(--surface); }
     .modal-header .icon { flex-shrink: 0; }
     .synonym-option:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
-    @media (max-width: 360px) { .tip { display: none; } .stats-bar { font-size: 10px; } }
+    @media (max-width: 360px) { .stats-bar { font-size: 10px; } }
     @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
   </style>
 </head>
@@ -268,7 +254,6 @@
         <button class="button icon-button theme-toggle" id="themeButton" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
           <svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.1A8.5 8.5 0 0 1 8.9 3.5 8.5 8.5 0 1 0 20.5 15.1Z"/></svg>
         </button>
-        <button class="button" id="cryptoButton" type="button">Tip</button>
       </div>
     </div>
   </header>
@@ -277,7 +262,7 @@
     <div class="shell">
       <section class="intro" aria-labelledby="pageTitle">
         <div>
-          <h1 id="pageTitle">Clean copied text</h1>
+          <h1 id="pageTitle">Paste and clean</h1>
         </div>
         <p class="intro-copy">Clean up invisible characters, unwanted formatting, and a few overused AI buzzwords, right in your browser.</p>
       </section>
@@ -288,21 +273,11 @@
             <span class="panel-title">Input</span>
           </div>
           <div class="text-input">
-            <textarea id="sourceText" spellcheck="true" aria-label="Source text" placeholder="Paste your text here...&#10;&#10;**Project update**&#10;&#10;Our team needs to delve into the latest results — and prepare a clear response."></textarea>
+            <textarea id="sourceText" spellcheck="true" autofocus aria-label="Source text" placeholder="Paste your text here...&#10;&#10;**Project update**&#10;&#10;Our team needs to delve into the latest results — and prepare a clear response."></textarea>
+            <div id="inputMirror" class="input-mirror" aria-hidden="true"></div>
           </div>
           <div class="stats-bar" aria-live="polite">
             <div class="stats"><span><strong id="sourceWords">0</strong> words</span><span><strong id="sourceChars">0</strong> chars</span></div>
-            <div class="toolbar-actions">
-              <button class="button icon-button" id="pasteButton" type="button" aria-label="Paste from clipboard" title="Paste from clipboard">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="4" rx="1"/><path d="M9 6H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"/><path d="M9 12h5M9 16h4"/></svg>
-              </button>
-              <button class="button icon-button" id="clearButton" type="button" aria-label="Clear text" title="Clear text">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 4h4l1 3M8 7l.7 12h6.6L16 7M10 10v6M14 10v6"/></svg>
-              </button>
-              <button class="button icon-button" id="undoButton" type="button" aria-label="Undo last change" title="Undo last change" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M5 12h8a6 6 0 0 1 6 6"/></svg>
-              </button>
-            </div>
           </div>
         </article>
 
@@ -319,11 +294,9 @@
             </div>
           </div>
           <div class="stats-bar" aria-live="polite">
-            <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span><span><strong id="correctionCount">0</strong> corrections</span><span><strong id="suggestionCount">0</strong> suggestions</span></div>
+            <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span><span><strong id="suggestionCount">0</strong> style suggestions <span class="tip" tabindex="0" title="Optional plain-English alternatives for common AI clichés — not an AI detector" aria-label="Optional plain-English alternatives for common AI clichés — not an AI detector">ⓘ</span></span></div>
             <div class="toolbar-actions">
-              <button class="button icon-button primary" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="1.5"/><path d="M6 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/></svg>
-              </button>
+              <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">Copy</button>
             </div>
           </div>
         </article>
@@ -339,47 +312,21 @@
         </div>
       </section>
 
-      <div class="note-row">
-        <p>Highlighted terms are stylistic suggestions, not evidence of AI authorship.</p>
-      </div>
     </div>
   </main>
 
   <footer>
-    <div class="shell footer-row">
-      <p>Text is processed locally in your browser and never sent to any server.</p>
-      <p><a href="https://github.com/Datatorque/unsloptext-feedback/issues/new/choose" target="_blank" rel="noopener noreferrer">Feedback</a><span class="feedback-note">Public GitHub issues: please do not share confidential text or personal information.</span></p>
+    <div class="shell footer-stack">
+      <p>Text is processed locally in your browser. &middot; &copy; 2026 UnslopText. Open source under MIT License.</p>
+      <p class="footer-links">
+        <a class="source-link" href="https://github.com/Lirindel/unsloptext" target="_blank" rel="noopener" title="View source code on GitHub" aria-label="View source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z" fill="currentColor"/></svg>Source code</a>
+        <span aria-hidden="true"> &middot; </span>
+        <a href="https://github.com/Datatorque/unsloptext-feedback/issues/new/choose" target="_blank" rel="noopener">Feedback (Report a bug / Suggest an idea)</a>
+        <span class="feedback-note">Public GitHub issues — please do not share confidential text or personal information.</span>
+      </p>
     </div>
   </footer>
 
-  <dialog id="cryptoDialog" aria-labelledby="cryptoTitle">
-    <div class="modal-header">
-      <div><h2 id="cryptoTitle">Crypto tip</h2><p>No ads, no tracking. If this saved you time, you can send a tip in USDC, ETH, SOL, or BTC.</p></div>
-      <button class="button icon-button" id="closeCrypto" type="button" aria-label="Close crypto tip" title="Close crypto tip">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <div class="wallet-list">
-        <div class="wallet" data-wallet-card="base">
-          <div class="wallet-details"><div class="wallet-network">Base · Arbitrum · Ethereum</div><div class="wallet-currency">USDC · ETH</div><code class="wallet-address">0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B</code></div>
-          <div class="wallet-actions"><button class="button small copy-wallet" type="button" data-wallet="base">Copy</button><button class="button small qr-toggle" type="button" data-wallet="base" aria-expanded="false" aria-controls="qr-base">QR</button></div>
-          <div class="wallet-qr-shell" id="qr-base" aria-hidden="true"><div class="wallet-qr-inner"><div class="wallet-qr" role="img" aria-label="QR code for the Base wallet address"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m1 0h1m2 0h1m7 0h1m2 0h7M4 5.5h1m5 0h1m1 0h2m2 0h1m1 0h1m1 0h3m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h3m2 0h2m2 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h2m1 0h1m4 0h5m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m3 0h1m3 0h1m2 0h4m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m3 0h2m1 0h1m1 0h5m2 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h1m1 0h8M4 12.5h1m1 0h2m1 0h3m1 0h1m2 0h6m1 0h1m2 0h1m2 0h1m1 0h2M5 13.5h3m4 0h2m1 0h4m2 0h1m2 0h2m1 0h2m3 0h1M4 14.5h1m3 0h3m2 0h2m3 0h1m2 0h1m6 0h1m1 0h1M6 15.5h3m6 0h2m1 0h2m3 0h1m1 0h1m3 0h1M5 16.5h2m2 0h8m3 0h1m3 0h2m1 0h1m1 0h2M5 17.5h4m3 0h3m2 0h2m2 0h1m1 0h5m1 0h2M5 18.5h2m3 0h1m1 0h1m4 0h2m1 0h2m1 0h1m2 0h1m1 0h5M4 19.5h1m2 0h3m3 0h7m3 0h1m2 0h1m1 0h1m2 0h1M4 20.5h3m2 0h3m1 0h4m3 0h3m1 0h1m2 0h3m2 0h1M7 21.5h3m5 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1M4 22.5h1m1 0h2m1 0h2m1 0h2m1 0h1m3 0h1m1 0h2m1 0h1m4 0h2M6 23.5h1m1 0h1m3 0h1m1 0h1m1 0h6m1 0h2m1 0h1m2 0h2M5 24.5h1m1 0h4m1 0h2m1 0h1m1 0h1m2 0h11m1 0h1M12 25.5h1m1 0h2m3 0h2m1 0h3m3 0h2m2 0h1M4 26.5h7m1 0h4m2 0h1m1 0h5m1 0h1m1 0h1m1 0h1M4 27.5h1m5 0h1m1 0h2m2 0h2m1 0h2m2 0h2m3 0h2m2 0h1M4 28.5h1m1 0h3m1 0h1m2 0h1m1 0h2m2 0h3m2 0h8M4 29.5h1m1 0h3m1 0h1m1 0h2m3 0h3m1 0h1m1 0h3m1 0h1m2 0h1m1 0h1M4 30.5h1m1 0h3m1 0h1m1 0h3m3 0h1m2 0h1m4 0h2m1 0h1m2 0h1M4 31.5h1m5 0h1m5 0h1m1 0h2m2 0h4m5 0h1M4 32.5h7m1 0h3m7 0h1m1 0h4m1 0h1m1 0h1"/></svg><p class="wallet-qr-note">0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B</p></div></div></div>
-        </div>
-        <div class="wallet" data-wallet-card="solana">
-          <div class="wallet-details"><div class="wallet-network">Solana</div><div class="wallet-currency">SOL · USDC</div><code class="wallet-address">2FmW4e5ctmuYcZUUCF4CitcabdLXLKRa4dvjexEjpfZW</code></div>
-          <div class="wallet-actions"><button class="button small copy-wallet" type="button" data-wallet="solana">Copy</button><button class="button small qr-toggle" type="button" data-wallet="solana" aria-expanded="false" aria-controls="qr-solana">QR</button></div>
-          <div class="wallet-qr-shell" id="qr-solana" aria-hidden="true"><div class="wallet-qr-inner"><div class="wallet-qr" role="img" aria-label="QR code for the Solana wallet address"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M0 0h41v41H0z"/><path stroke="#000000" d="M4 4.5h7m1 0h1m1 0h1m1 0h1m1 0h2m7 0h1m2 0h7M4 5.5h1m5 0h1m1 0h2m1 0h1m5 0h1m1 0h1m1 0h2m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m1 0h3m2 0h3m1 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m2 0h1m2 0h1m2 0h1m3 0h1m4 0h1m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h2m3 0h3m1 0h2m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m3 0h4m3 0h1m2 0h4m2 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M15 11.5h1m1 0h1m4 0h3m2 0h1M4 12.5h1m2 0h7m3 0h5m1 0h1m1 0h1m2 0h2m2 0h1m1 0h3M6 13.5h3m2 0h1m1 0h1m1 0h1m6 0h2m3 0h1m3 0h4M5 14.5h2m1 0h5m2 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h2m2 0h1m1 0h2M4 15.5h1m1 0h1m2 0h1m3 0h1m2 0h1m1 0h1m1 0h2m1 0h1m3 0h3m1 0h2m1 0h1M4 16.5h1m1 0h2m1 0h3m3 0h1m1 0h2m1 0h7m3 0h4m2 0h1M6 17.5h1m2 0h1m1 0h1m5 0h1m2 0h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h4M4 18.5h1m1 0h5m1 0h4m1 0h2m1 0h3m2 0h1m2 0h2m1 0h2m1 0h1M7 19.5h3m2 0h1m1 0h2m1 0h3m3 0h1m3 0h3m3 0h2M5 20.5h1m1 0h2m1 0h1m2 0h4m3 0h1m2 0h4m2 0h2m1 0h1m3 0h1M5 21.5h1m5 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h1m1 0h2m1 0h1m2 0h2M5 22.5h2m3 0h3m2 0h1m2 0h3m2 0h2m2 0h1m1 0h1m2 0h1m1 0h3M4 23.5h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h4m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1M4 24.5h1m1 0h1m1 0h1m1 0h1m3 0h2m7 0h3m7 0h3M4 25.5h1m1 0h1m4 0h1m4 0h1m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h5M4 26.5h1m4 0h2m1 0h3m1 0h1m1 0h5m2 0h6m2 0h1m2 0h1M4 27.5h1m1 0h3m3 0h1m1 0h3m1 0h1m1 0h2m9 0h2m1 0h1M4 28.5h2m2 0h3m1 0h1m5 0h3m2 0h1m1 0h1m1 0h7M12 29.5h3m3 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h4M4 30.5h7m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h4m1 0h1m1 0h2M4 31.5h1m5 0h1m1 0h2m2 0h1m1 0h1m4 0h1m3 0h2m3 0h1m1 0h1M4 32.5h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h1m1 0h2m1 0h2m1 0h6m3 0h1M4 33.5h1m1 0h3m1 0h1m1 0h1m2 0h1m5 0h1m2 0h1m3 0h2m3 0h1m2 0h1M4 34.5h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h2m1 0h2M4 35.5h1m5 0h1m4 0h1m2 0h3m1 0h1m3 0h1m2 0h2m2 0h4M4 36.5h7m1 0h2m1 0h4m1 0h2m3 0h1m1 0h3m2 0h1"/></svg><p class="wallet-qr-note">2FmW4e5ctmuYcZUUCF4CitcabdLXLKRa4dvjexEjpfZW</p></div></div></div>
-        </div>
-        <div class="wallet" data-wallet-card="bitcoin">
-          <div class="wallet-details"><div class="wallet-network">Bitcoin</div><div class="wallet-currency">BTC</div><code class="wallet-address">bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6</code></div>
-          <div class="wallet-actions"><button class="button small copy-wallet" type="button" data-wallet="bitcoin">Copy</button><button class="button small qr-toggle" type="button" data-wallet="bitcoin" aria-expanded="false" aria-controls="qr-bitcoin">QR</button></div>
-          <div class="wallet-qr-shell" id="qr-bitcoin" aria-hidden="true"><div class="wallet-qr-inner"><div class="wallet-qr" role="img" aria-label="QR code for the Bitcoin wallet address"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m1 0h1m1 0h2m1 0h1m2 0h1m1 0h3m1 0h7M4 5.5h1m5 0h1m1 0h1m1 0h2m1 0h1m2 0h2m4 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m2 0h4m2 0h1m3 0h2m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m4 0h2m3 0h2m1 0h2m1 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h1m1 0h2m2 0h2m1 0h2m1 0h1M4 12.5h1m1 0h2m1 0h3m3 0h1m2 0h1m2 0h3m2 0h1m2 0h1m1 0h2M8 13.5h2m1 0h3m2 0h3m4 0h2m1 0h3m3 0h1M5 14.5h2m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h6M4 15.5h2m3 0h1m1 0h4m1 0h2m5 0h1m2 0h1m1 0h1m2 0h2M4 16.5h1m2 0h1m2 0h1m2 0h1m1 0h7m2 0h2m3 0h3M4 17.5h4m1 0h1m2 0h4m1 0h1m1 0h8m2 0h4M7 18.5h1m2 0h1m2 0h2m6 0h4m1 0h5m1 0h1M5 19.5h1m5 0h1m1 0h1m5 0h2m1 0h2m1 0h1m3 0h1m2 0h1M4 20.5h2m3 0h3m1 0h5m2 0h1m1 0h4m1 0h3M6 21.5h4m3 0h3m1 0h3m1 0h2m1 0h1m2 0h1m1 0h2M4 22.5h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h3m2 0h1m2 0h1m4 0h1M7 23.5h1m3 0h4m3 0h1m2 0h1m2 0h2m1 0h4m1 0h1M5 24.5h1m1 0h2m1 0h1m8 0h1m1 0h10m1 0h1M12 25.5h3m3 0h1m1 0h1m2 0h2m3 0h2m1 0h2M4 26.5h7m1 0h3m1 0h2m2 0h1m2 0h2m1 0h1m1 0h1m1 0h2M4 27.5h1m5 0h1m1 0h1m2 0h3m6 0h1m3 0h2M4 28.5h1m1 0h3m1 0h1m10 0h2m1 0h9M4 29.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h5m4 0h4m1 0h1M4 30.5h1m1 0h3m1 0h1m1 0h2m2 0h1m4 0h2m2 0h1m1 0h1m1 0h1m2 0h1M4 31.5h1m5 0h1m2 0h2m1 0h1m2 0h2m3 0h1m2 0h3m1 0h1M4 32.5h7m1 0h1m2 0h3m2 0h1m1 0h4m1 0h3m1 0h1"/></svg><p class="wallet-qr-note">bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6</p></div></div></div>
-        </div>
-      </div>
-      <p class="modal-footnote">Make sure your selected asset and network match before sending.</p>
-    </div>
-  </dialog>
   <div class="toast" id="toast" hidden role="status"></div>
 
   <script>
@@ -443,20 +390,12 @@
         furthermore: ['also', 'besides'],
         therefore: ['so', 'as a result']
       };
-      const WALLET_ADDRESSES = {
-        base: '0xF063d02Fb3C36C53b1D9568CBdba3F5586368f7B',
-        solana: '2FmW4e5ctmuYcZUUCF4CitcabdLXLKRa4dvjexEjpfZW',
-        bitcoin: 'bc1qvzd4yjkjx0a5fpk0a3akvvxr7umxuu27n2zzv6'
-      };
       const DEFAULT_SETTINGS = { invisible: true, punctuation: true, markdown: true, buzzwords: true, theme: 'system' };
       const settingsKey = 'text-unslop-settings-v1';
       const source = document.getElementById('sourceText');
       const result = document.getElementById('resultContent');
       const empty = document.getElementById('emptyState');
       const copyButton = document.getElementById('copyButton');
-      const pasteButton = document.getElementById('pasteButton');
-      const clearButton = document.getElementById('clearButton');
-      const undoButton = document.getElementById('undoButton');
       const toast = document.getElementById('toast');
       const menu = document.getElementById('synonymMenu');
       const synonymOptions = document.getElementById('synonymOptions');
@@ -466,12 +405,13 @@
       let currentText = '';
       let currentMap = [];
       let currentBuzzwords = 0;
-      let corrections = 0;
+      let overrides = [];
+      let copyTimer = 0;
+      const inputMirror = document.getElementById('inputMirror');
       let toastTimer;
       let updateTimer = 0;
       let renderVersion = 0;
       let menuAnchor;
-      let undoStack = [];
       const iconTimers = new WeakMap();
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
       const ICONS = {
@@ -486,7 +426,7 @@
       const WORD_SEGMENTER = window.Intl?.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
       const GRAPHEME_SEGMENTER = window.Intl?.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
       const WORD_BOUNDARY = '\\p{L}\\p{N}\\p{M}_\\u0027\\u2019';
-      const BUZZWORD_PATTERN = Object.keys(BUZZWORDS).sort((a, b) => b.length - a.length).map(escapeRegex).join('|');
+      const BUZZWORD_PATTERN = Object.keys(BUZZWORDS).sort((a, b) => b.length - a.length).map(buzzwordSource).join('|');
       const BUZZWORD_RE = new RegExp(`(?<![${WORD_BOUNDARY}])(${BUZZWORD_PATTERN})(?![${WORD_BOUNDARY}])`, 'giu');
       const INVISIBLE_RE = /[\u200B\u00AD\u00A0]/gu;
       const CURLY_QUOTE_RE = /[\u201C\u201D]/gu;
@@ -666,9 +606,12 @@
         return { text: output.join(''), map: outputMap, changes };
       }
       function escapeRegex(value) { return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'); }
+      function buzzwordSource(phrase) {
+        return phrase.split(/\s+/u).map((part) => escapeRegex(part).replace(/['\u2019]/gu, "['\u2019]")).join('\\s+');
+      }
       function escapeHtml(value) { return value.replace(/[&<>"']/gu, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
       function isSafeSuggestion(value, start, end, map, sourceValue) {
-        const technicalContext = /[A-Za-z0-9_./:@?#&=%+~\-]/u;
+        const technicalContext = /[A-Za-z0-9_/:@?#&=%+~\-]/u;
         const sourceStart = map[start] ?? start;
         const sourceEnd = (map[end - 1] ?? sourceStart) + 1;
         const markdownTarget = sourceValue?.[sourceStart - 2] === ']' && sourceValue?.[sourceStart - 1] === '(' && sourceValue?.[sourceEnd] === ')';
@@ -700,16 +643,43 @@
         html += escapeHtml(value.slice(cursor));
         return { html, found };
       }
+      function applyOutputReplacement(start, end, replacement) {
+        const original = source.value.slice(start, end);
+        overrides = overrides.filter((item) => item.start !== start);
+        overrides.push({ start, end, original, replacement });
+      }
+      function applyOverrides(text, map) {
+        if (!overrides.length) return { text, map };
+        const active = overrides.filter((item) => source.value.slice(item.start, item.end) === item.original);
+        overrides = active;
+        const outputText = [];
+        const outputMap = [];
+        let index = 0;
+        while (index < text.length) {
+          const sourceIndex = map[index] ?? index;
+          const item = active.find((entry) => sourceIndex === entry.start);
+          if (item) {
+            outputText.push(item.replacement);
+            for (let i = 0; i < item.replacement.length; i += 1) outputMap.push(sourceIndex);
+            while (index < text.length && (map[index] ?? index) < item.end) index += 1;
+            continue;
+          }
+          outputText.push(text[index]);
+          outputMap.push(sourceIndex);
+          index += 1;
+        }
+        return { text: outputText.join(''), map: outputMap };
+      }
       function transform(value) {
         let mapped = { text: value, map: createSourceMap(value), changes: 0 };
         if (settings.invisible) mapped = combineMapped(mapped, stripInvisibleMapped(mapped.text, mapped.map));
         if (settings.punctuation) mapped = combineMapped(mapped, normalizePunctuationMapped(mapped.text, mapped.map));
         if (settings.markdown) mapped = combineMapped(mapped, stripMarkdownMapped(mapped.text, mapped.map));
+        mapped = applyOverrides(mapped.text, mapped.map);
         currentText = mapped.text;
         currentMap = mapped.map;
         const rendered = settings.buzzwords ? renderBuzzwords(mapped.text, mapped.map, value) : { html: escapeHtml(mapped.text), found: 0 };
         currentBuzzwords = rendered.found;
-        corrections = mapped.changes;
         return rendered.html;
       }
       function updateStats(value) {
@@ -717,7 +687,6 @@
         document.getElementById('sourceChars').textContent = charCount(value);
         document.getElementById('resultWords').textContent = wordCount(currentText);
         document.getElementById('resultChars').textContent = charCount(currentText);
-        document.getElementById('correctionCount').textContent = corrections;
         document.getElementById('suggestionCount').textContent = currentBuzzwords;
       }
       function invalidateSuggestions() {
@@ -726,12 +695,32 @@
         closeMenu();
         result.querySelectorAll('.buzzword').forEach(mark => { mark.setAttribute('aria-disabled', 'true'); mark.tabIndex = -1; mark.dataset.renderVersion = 'stale'; });
       }
+      function renderInputMirror() {
+        const value = source.value;
+        const items = overrides.filter((item) => value.slice(item.start, item.end) === item.original).sort((a, b) => a.start - b.start);
+        overrides = items;
+        let html = ''; let cursor = 0;
+        for (const item of items) {
+          html += escapeHtml(value.slice(cursor, item.start));
+          html += `<span class="replaced" tabindex="0" role="button" data-start="${item.start}" title="Replaced in output — click to revert">${escapeHtml(item.original)}</span>`;
+          cursor = item.end;
+        }
+        html += escapeHtml(value.slice(cursor)) + '\n';
+        inputMirror.innerHTML = html;
+        inputMirror.scrollTop = source.scrollTop;
+      }
+      function revertOverride(start) {
+        const before = overrides.length;
+        overrides = overrides.filter((item) => item.start !== start);
+        if (overrides.length !== before) { update(); showToast('Reverted to original wording'); }
+      }
       function update() {
         invalidateSuggestions();
         const version = renderVersion;
         const value = source.value;
+        renderInputMirror();
         if (!value) {
-          currentText = ''; currentMap = []; currentBuzzwords = 0; corrections = 0;
+          currentText = ''; currentMap = []; currentBuzzwords = 0;
           empty.hidden = false; result.hidden = true; copyButton.disabled = true; result.setAttribute('aria-busy', 'false');
           updateStats(''); return;
         }
@@ -773,36 +762,10 @@
           } catch (_) { copied = false; }
         }
         if (!copied) { showToast('Copy was unavailable'); return false; }
-        if (button === copyButton) setTransientIcon(button, 'check', 1500, message);
+        if (button === copyButton) { const label = button.textContent; button.textContent = 'Copied ✓'; window.clearTimeout(copyTimer); copyTimer = window.setTimeout(() => { button.textContent = label; }, 1500); showToast(message); }
         else if (button) { const label = button.textContent; button.textContent = 'Copied'; window.setTimeout(() => { button.textContent = label; }, 1500); showToast(message); }
         else showToast(message);
         return true;
-      }
-      async function pasteText() {
-        try {
-          if (!navigator.clipboard?.readText) throw new Error('Clipboard API unavailable');
-          const value = await navigator.clipboard.readText();
-          if (!value) { showToast('Clipboard is empty'); return; }
-          source.value = value; source.focus(); update(); setTransientIcon(pasteButton, 'check', 1200, 'Pasted from clipboard');
-        } catch (_) { source.focus(); showToast('Paste was unavailable. Use Ctrl+V.'); }
-      }
-      function pushUndo(value) {
-        if (!value || undoStack.at(-1) === value) return;
-        undoStack.push(value); if (undoStack.length > 10) undoStack.shift(); undoButton.hidden = false;
-      }
-      function undo() {
-        flushUpdate();
-        const previous = undoStack.pop(); if (previous == null) return;
-        source.value = previous; update(); source.focus(); undoButton.hidden = undoStack.length === 0; showToast('Last change undone');
-      }
-      function closeAllQr() {
-        document.querySelectorAll('.wallet-qr-shell').forEach((shell) => shell.setAttribute('aria-hidden', 'true'));
-        document.querySelectorAll('.qr-toggle').forEach((button) => button.setAttribute('aria-expanded', 'false'));
-      }
-      function toggleQr(button) {
-        const shell = document.getElementById(button.getAttribute('aria-controls'));
-        const shouldOpen = shell?.getAttribute('aria-hidden') !== 'false'; closeAllQr();
-        if (shouldOpen && shell) { shell.setAttribute('aria-hidden', 'false'); button.setAttribute('aria-expanded', 'true'); }
       }
       function closeMenu() {
         if (!menu.hidden && menu.contains(document.activeElement)) menuAnchor?.focus();
@@ -846,8 +809,8 @@
           closeMenu(); showToast('Suggestion unavailable'); return;
         }
         const replacement = preserveCase(selected, synonym);
-        source.value = `${previous.slice(0, start)}${replacement}${previous.slice(end)}`;
-        pushUndo(previous); closeMenu(); update(); source.focus(); showToast('Suggestion applied');
+        applyOutputReplacement(start, end, replacement);
+        closeMenu(); update(); showToast('Suggestion applied');
       }
       document.querySelectorAll('input[data-setting]').forEach((input) => {
         input.checked = Boolean(settings[input.dataset.setting]);
@@ -855,14 +818,12 @@
       });
       themeButton.addEventListener('click', () => { settings.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; saveSettings(); applyTheme(); });
       systemTheme.addEventListener?.('change', () => { if (settings.theme === 'system') applyTheme(); });
-      source.addEventListener('input', scheduleUpdate);
-      clearButton.addEventListener('click', () => { flushUpdate(); if (!source.value) { showToast('Nothing to clear'); return; } pushUndo(source.value); source.value = ''; update(); source.focus(); showToast('Text cleared. Undo is available.'); });
-      undoButton.addEventListener('click', undo);
-      pasteButton.addEventListener('click', pasteText);
+      source.addEventListener('input', () => { overrides = []; scheduleUpdate(); });
+      source.addEventListener('scroll', () => { inputMirror.scrollTop = source.scrollTop; });
+      inputMirror.addEventListener('click', (event) => { const span = event.target.closest('.replaced'); if (span) revertOverride(Number(span.dataset.start)); });
+      inputMirror.addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.replaced')) { event.preventDefault(); revertOverride(Number(event.target.dataset.start)); } });
       copyButton.dataset.defaultIcon = 'copy';
       copyButton.addEventListener('click', () => { flushUpdate(); copyText(currentText, copyButton); });
-      document.querySelectorAll('.copy-wallet').forEach((button) => button.addEventListener('click', () => copyText(WALLET_ADDRESSES[button.dataset.wallet], button, 'Wallet address copied')));
-      document.querySelectorAll('.qr-toggle').forEach((button) => button.addEventListener('click', () => toggleQr(button)));
       result.addEventListener('click', (event) => { const mark = event.target.closest('.buzzword'); if (mark) openMenu(mark); });
       result.addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.buzzword')) { event.preventDefault(); openMenu(event.target); } });
       synonymOptions.addEventListener('click', (event) => { const button = event.target.closest('[data-synonym]'); if (button) replaceBuzzword(button.dataset.synonym); });
@@ -871,17 +832,7 @@
         if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length; buttons[next]?.focus(); }
       });
       document.addEventListener('click', (event) => { if (!event.target.closest('.synonym-menu, .buzzword')) closeMenu(); });
-      const cryptoDialog = document.getElementById('cryptoDialog'); const cryptoButton = document.getElementById('cryptoButton');
-      cryptoButton.addEventListener('click', () => { cryptoDialog.showModal(); document.getElementById('closeCrypto').focus(); });
-      document.getElementById('closeCrypto').addEventListener('click', () => cryptoDialog.close());
-      cryptoDialog.addEventListener('close', () => { closeAllQr(); cryptoButton.focus(); });
-      cryptoDialog.addEventListener('keydown', (event) => {
-        if (event.key !== 'Tab') return;
-        const focusable = [...cryptoDialog.querySelectorAll('button:not(:disabled)')]; const first = focusable[0], last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      });
-      cryptoDialog.addEventListener('click', (event) => { if (event.target === cryptoDialog) cryptoDialog.close(); });
-      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeMenu(); if (cryptoDialog.open) cryptoDialog.close(); } });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
       applyTheme(); update();
     })();
   </script>

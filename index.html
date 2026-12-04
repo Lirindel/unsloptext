@@ -44,12 +44,20 @@
       --switch-off: #c8ccc7;
       --scroll-track: #eeeeeb;
       --scroll-thumb: #b6bbb5;
+      --slop-clean-bg: #e3efe5; --slop-clean-line: #b7d3be; --slop-clean-text: #2e5a3e;
+      --slop-low-bg: #efefeb; --slop-low-line: #d0d2cc; --slop-low-text: #4a4f4a;
+      --slop-medium-bg: #f7e9c9; --slop-medium-line: #e2c88e; --slop-medium-text: #6b4812;
+      --slop-high-bg: #f6ded6; --slop-high-line: #e3b4a6; --slop-high-text: #8a3523;
       --radius: 10px;
       --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
     html[data-theme="dark"] {
+      --slop-clean-bg: #1f3327; --slop-clean-line: #34553f; --slop-clean-text: #b9e3c6;
+      --slop-low-bg: #2b302c; --slop-low-line: #454d47; --slop-low-text: #c9cfc8;
+      --slop-medium-bg: #3b3117; --slop-medium-line: #66522a; --slop-medium-text: #f2d797;
+      --slop-high-bg: #3d2520; --slop-high-line: #6b3f35; --slop-high-text: #f3bcae;
       --bg: #171a18;
       --surface: #202421;
       --surface-muted: #2a2f2b;
@@ -169,7 +177,15 @@
     .stats { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
     .stats strong { color: var(--text); font-weight: 500; }
     .changed { color: var(--text); }
+    .slop-badge { display: inline-flex; align-items: center; min-height: 20px; padding: 1px 8px; border-radius: 99px; border: 1px solid transparent; font-family: var(--mono); font-size: 11px; line-height: 1.4; white-space: nowrap; }
+    .slop-badge[hidden] { display: none; }
+    .slop-badge[data-level="clean"] { background: var(--slop-clean-bg); border-color: var(--slop-clean-line); color: var(--slop-clean-text); }
+    .slop-badge[data-level="low"] { background: var(--slop-low-bg); border-color: var(--slop-low-line); color: var(--slop-low-text); }
+    .slop-badge[data-level="medium"] { background: var(--slop-medium-bg); border-color: var(--slop-medium-line); color: var(--slop-medium-text); }
+    .slop-badge[data-level="high"] { background: var(--slop-high-bg); border-color: var(--slop-high-line); color: var(--slop-high-text); }
     .toolbar-actions { display: flex; gap: 4px; align-items: center; margin-left: auto; }
+    .button.quiet { background: transparent; border-color: var(--line); color: var(--muted); }
+    .button.quiet:hover:not(:disabled) { background: var(--surface-muted); border-color: var(--line-strong); color: var(--text); }
 
     .controls-section { margin-top: 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .controls-label { color: var(--muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -286,8 +302,12 @@
             <textarea id="sourceText" spellcheck="true" autofocus aria-label="Source text" placeholder="Paste your text here...&#10;&#10;**Project update**&#10;&#10;Our team needs to delve into the latest results — and prepare a clear response."></textarea>
             <div id="inputMirror" class="input-mirror" aria-hidden="true"></div>
           </div>
-          <div class="stats-bar" aria-live="polite">
-            <div class="stats"><span><strong id="sourceWords">0</strong> words</span><span><strong id="sourceChars">0</strong> chars</span></div>
+          <div class="stats-bar">
+            <div class="stats" aria-live="polite"><span><strong id="sourceWords">0</strong> words</span><span><strong id="sourceChars">0</strong> chars</span></div>
+            <div class="toolbar-actions">
+              <button class="button small quiet" id="resetEditsButton" type="button" hidden>Reset edits</button>
+              <button class="button small quiet" id="clearButton" type="button" hidden>Clear</button>
+            </div>
           </div>
         </article>
 
@@ -304,7 +324,7 @@
             </div>
           </div>
           <div class="stats-bar" aria-live="polite">
-            <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span><span><strong id="suggestionCount">0</strong> style suggestions <span class="tip" tabindex="0" title="Optional plain-English alternatives for common AI clichés — not an AI detector" aria-label="Optional plain-English alternatives for common AI clichés — not an AI detector">ⓘ</span></span></div>
+            <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span><span><strong id="suggestionCount">0</strong> style suggestions <span class="tip" tabindex="0" title="Optional plain-English alternatives for common AI clichés — not an AI detector" aria-label="Optional plain-English alternatives for common AI clichés — not an AI detector">ⓘ</span></span><span class="slop-badge" id="slopBadge" hidden data-level="clean" title="Cliché density based on remaining stylistic buzzwords — updates live as you replace terms">Clean</span></div>
             <div class="toolbar-actions">
               <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">Copy</button>
             </div>
@@ -426,6 +446,8 @@
       const result = document.getElementById('resultContent');
       const empty = document.getElementById('emptyState');
       const copyButton = document.getElementById('copyButton');
+      const clearButton = document.getElementById('clearButton');
+      const resetEditsButton = document.getElementById('resetEditsButton');
       const toast = document.getElementById('toast');
       const menu = document.getElementById('synonymMenu');
       const synonymOptions = document.getElementById('synonymOptions');
@@ -568,15 +590,42 @@
       }
       function combineMapped(first, second) { return { text: second.text, map: second.map, changes: first.changes + second.changes }; }
       function stripInvisibleMapped(value, map) { return replaceMapped(value, map, INVISIBLE_RE, match => SPACE_LIKE_RE.test(match[0]) ? ' ' : ''); }
-      function normalizeLineMapped(value, map) {
-        const indentation = value.match(/^[ \t]*/u)?.[0] || '';
-        const indentationMap = map.slice(0, indentation.length);
-        let result = { text: value.slice(indentation.length), map: map.slice(indentation.length), changes: 0 };
+      function splitInlineCode(value) {
+        const parts = [];
+        const codeRe = /`[^`\n]+`/gu;
+        let last = 0;
+        let match = codeRe.exec(value);
+        while (match) {
+          if (match.index > last) parts.push({ text: value.slice(last, match.index), code: false, start: last });
+          parts.push({ text: match[0], code: true, start: match.index });
+          last = match.index + match[0].length;
+          match = codeRe.exec(value);
+        }
+        if (last < value.length) parts.push({ text: value.slice(last), code: false, start: last });
+        return parts;
+      }
+      function normalizeSegmentMapped(value, map) {
+        let result = { text: value, map, changes: 0 };
         result = combineMapped(result, replaceMapped(result.text, result.map, CURLY_QUOTE_RE, () => '"'));
         result = combineMapped(result, replaceMapped(result.text, result.map, CURLY_APOSTROPHE_RE, () => "'"));
         result = combineMapped(result, replaceMapped(result.text, result.map, EM_DASH_RE, () => ' - '));
         result = combineMapped(result, replaceMapped(result.text, result.map, HORIZONTAL_SPACE_RE, () => ' '));
-        return { text: indentation + result.text, map: indentationMap.concat(result.map), changes: result.changes };
+        return result;
+      }
+      function normalizeLineMapped(value, map) {
+        const indentation = value.match(/^[ \t]*/u)?.[0] || '';
+        const indentationMap = map.slice(0, indentation.length);
+        const body = value.slice(indentation.length);
+        const bodyMap = map.slice(indentation.length);
+        const output = [];
+        const outputMap = [];
+        let changes = 0;
+        for (const part of splitInlineCode(body)) {
+          const partMap = bodyMap.slice(part.start, part.start + part.text.length);
+          const current = part.code ? { text: part.text, map: partMap, changes: 0 } : normalizeSegmentMapped(part.text, partMap);
+          output.push(current.text); for (const sourceIndex of current.map) outputMap.push(sourceIndex); changes += current.changes;
+        }
+        return { text: indentation + output.join(''), map: indentationMap.concat(outputMap), changes };
       }
       function normalizePunctuationMapped(value, map) {
         let inFence = false;
@@ -601,6 +650,41 @@
         }
         return { text: output.join(''), map: outputMap, changes };
       }
+      function stripMarkdownProseMapped(value, map) {
+        let current = { text: value, map, changes: 0 };
+        current = combineMapped(current, replaceMapped(current.text, current.map, IMAGE_RE, match => ({ text: `${match[1]} (${match[2]})`, map: createInsertedMap(match, current.map, 1, 2) })));
+        current = combineMapped(current, replaceMapped(current.text, current.map, LINK_RE, match => ({ text: `${match[1]} (${match[2]})`, map: createInsertedMap(match, current.map, 1, 2) })));
+        current = combineMapped(current, replaceMapped(current.text, current.map, AUTO_LINK_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
+        current = combineMapped(current, replaceMapped(current.text, current.map, STRIKE_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
+        current = combineMapped(current, replaceMapped(current.text, current.map, BOLD_RE, match => ({ text: match[2], map: mappedCapture(match, current.map, 2) })));
+        current = combineMapped(current, replaceMapped(current.text, current.map, ITALIC_RE, match => ({ text: match[2], map: mappedCapture(match, current.map, 2) })));
+        return current;
+      }
+      function stripMarkdownLineMapped(line, lineMap) {
+        let current = { text: line, map: lineMap, changes: 0 };
+        current = combineMapped(current, replaceMapped(current.text, current.map, MARKDOWN_PREFIX_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
+        const output = [];
+        const outputMap = [];
+        for (const part of splitInlineCode(current.text)) {
+          const partMap = current.map.slice(part.start, part.start + part.text.length);
+          if (part.code) {
+            // Remove only the outer backticks; the code body is kept exactly as written.
+            output.push(part.text.slice(1, -1)); for (const sourceIndex of partMap.slice(1, -1)) outputMap.push(sourceIndex);
+            current.changes += 1;
+          } else {
+            const prose = stripMarkdownProseMapped(part.text, partMap);
+            output.push(prose.text); for (const sourceIndex of prose.map) outputMap.push(sourceIndex); current.changes += prose.changes;
+          }
+        }
+        current = { text: output.join(''), map: outputMap, changes: current.changes };
+        if (TABLE_SEPARATOR_RE.test(current.text)) return { text: '', map: [], changes: current.changes + 1 };
+        if (/^\s*\|.*\|\s*$/u.test(current.text)) {
+          current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_OPEN_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
+          current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_CLOSE_RE, () => ''));
+          current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_CELL_RE, () => '\t'));
+        }
+        return current;
+      }
       function stripMarkdownMapped(value, map) {
         let inFence = false;
         const output = [];
@@ -611,29 +695,19 @@
           if (index !== value.length && value[index] !== '\n') continue;
           const line = value.slice(lineStart, index);
           const lineMap = map.slice(lineStart, index);
+          let emitted = null;
           if (/^\s*```/u.test(line)) {
-            inFence = !inFence; output.push(line); for (const sourceIndex of lineMap) outputMap.push(sourceIndex);
+            // Fence lines are outer delimiters: removed when Strip Markdown is on.
+            inFence = !inFence; changes += 1;
           } else if (inFence) {
-            output.push(line); for (const sourceIndex of lineMap) outputMap.push(sourceIndex);
+            emitted = { text: line, map: lineMap, changes: 0 };
           } else {
-            let current = { text: line, map: lineMap, changes: 0 };
-            current = combineMapped(current, replaceMapped(current.text, current.map, MARKDOWN_PREFIX_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
-            current = combineMapped(current, replaceMapped(current.text, current.map, IMAGE_RE, match => ({ text: `${match[1]} (${match[2]})`, map: createInsertedMap(match, current.map, 1, 2) })));
-            current = combineMapped(current, replaceMapped(current.text, current.map, LINK_RE, match => ({ text: `${match[1]} (${match[2]})`, map: createInsertedMap(match, current.map, 1, 2) })));
-            current = combineMapped(current, replaceMapped(current.text, current.map, AUTO_LINK_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
-            current = combineMapped(current, replaceMapped(current.text, current.map, CODE_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
-            current = combineMapped(current, replaceMapped(current.text, current.map, STRIKE_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
-            current = combineMapped(current, replaceMapped(current.text, current.map, BOLD_RE, match => ({ text: match[2], map: mappedCapture(match, current.map, 2) })));
-            current = combineMapped(current, replaceMapped(current.text, current.map, ITALIC_RE, match => ({ text: match[2], map: mappedCapture(match, current.map, 2) })));
-            if (TABLE_SEPARATOR_RE.test(current.text)) current = { text: '', map: [], changes: current.changes + 1 };
-            else if (/^\s*\|.*\|\s*$/u.test(current.text)) {
-              current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_OPEN_RE, match => ({ text: match[1], map: mappedCapture(match, current.map, 1) })));
-              current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_CLOSE_RE, () => ''));
-              current = combineMapped(current, replaceMapped(current.text, current.map, TABLE_CELL_RE, () => '\t'));
-            }
-            output.push(current.text); for (const sourceIndex of current.map) outputMap.push(sourceIndex); changes += current.changes;
+            emitted = stripMarkdownLineMapped(line, lineMap);
           }
-          if (index < value.length) { output.push('\n'); outputMap.push(map[index]); }
+          if (emitted) {
+            output.push(emitted.text); for (const sourceIndex of emitted.map) outputMap.push(sourceIndex); changes += emitted.changes;
+            if (index < value.length) { output.push('\n'); outputMap.push(map[index]); }
+          }
           lineStart = index + 1;
         }
         return { text: output.join(''), map: outputMap, changes };
@@ -643,17 +717,35 @@
         return phrase.split(/\s+/u).map((part) => escapeRegex(part).replace(/['\u2019]/gu, "['\u2019]")).join('\\s+');
       }
       function escapeHtml(value) { return value.replace(/[&<>"']/gu, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
-      function isSafeSuggestion(value, start, end, map, sourceValue) {
+      function protectedCodeMask(value) {
+        // Source-index mask for fenced code blocks and inline code spans; buzzwords inside them are never suggested.
+        const mask = new Uint8Array(value.length);
+        let inFence = false;
+        let lineStart = 0;
+        for (let index = 0; index <= value.length; index += 1) {
+          if (index !== value.length && value[index] !== '\n') continue;
+          const line = value.slice(lineStart, index);
+          if (/^\s*```/u.test(line)) { inFence = !inFence; mask.fill(1, lineStart, index); }
+          else if (inFence) mask.fill(1, lineStart, index);
+          lineStart = index + 1;
+        }
+        const codeRe = /`[^`\n]+`/gu;
+        let match = codeRe.exec(value);
+        while (match) { mask.fill(1, match.index, match.index + match[0].length); match = codeRe.exec(value); }
+        return mask;
+      }
+      function isSafeSuggestion(value, start, end, map, sourceValue, codeMask) {
         const technicalContext = /[A-Za-z0-9_/:@?#&=%+~\-]/u;
         const sourceStart = map[start] ?? start;
         const sourceEnd = (map[end - 1] ?? sourceStart) + 1;
         const markdownTarget = sourceValue?.[sourceStart - 2] === ']' && sourceValue?.[sourceStart - 1] === '(' && sourceValue?.[sourceEnd] === ')';
-        return !technicalContext.test(value[start - 1] || '') && !technicalContext.test(value[end] || '') && !markdownTarget;
+        const insideCode = Boolean(codeMask && codeMask[sourceStart]);
+        return !insideCode && !technicalContext.test(value[start - 1] || '') && !technicalContext.test(value[end] || '') && !markdownTarget;
       }
       function comparableSuggestion(value) {
         return value.replace(/[\u200B\u00AD]/gu, '').replace(/\u00A0/gu, ' ').replace(/[\u2018\u2019]/gu, "'").toLocaleLowerCase();
       }
-      function renderBuzzwords(value, map, sourceValue) {
+      function renderBuzzwords(value, map, sourceValue, codeMask) {
         BUZZWORD_RE.lastIndex = 0;
         let html = '';
         let cursor = 0;
@@ -661,7 +753,7 @@
         const occurrences = new Map();
         value.replace(BUZZWORD_RE, (match, _term, offset) => {
           html += escapeHtml(value.slice(cursor, offset));
-          if (!isSafeSuggestion(value, offset, offset + match.length, map, sourceValue)) {
+          if (!isSafeSuggestion(value, offset, offset + match.length, map, sourceValue, codeMask)) {
             html += escapeHtml(match); cursor = offset + match.length; return match;
           }
           const word = match.toLowerCase();
@@ -711,9 +803,26 @@
         mapped = applyOverrides(mapped.text, mapped.map);
         currentText = mapped.text;
         currentMap = mapped.map;
-        const rendered = settings.buzzwords ? renderBuzzwords(mapped.text, mapped.map, value) : { html: escapeHtml(mapped.text), found: 0 };
+        const rendered = settings.buzzwords ? renderBuzzwords(mapped.text, mapped.map, value, protectedCodeMask(value)) : { html: escapeHtml(mapped.text), found: 0 };
         currentBuzzwords = rendered.found;
         return rendered.html;
+      }
+      function slopLevel(count, words) {
+        if (count === 0) return 'clean';
+        const density = words > 0 ? (count / words) * 100 : 0;
+        if (count >= 4 && density > 4.5) return 'high';
+        if (count === 1 || density < 2) return 'low';
+        return 'medium';
+      }
+      function updateSlopBadge(value) {
+        const badge = document.getElementById('slopBadge');
+        if (wordCount(value) === 0) { badge.hidden = true; return; }
+        const words = wordCount(currentText);
+        const level = slopLevel(currentBuzzwords, words);
+        const labels = { clean: 'Clean', low: 'Slop: Low', medium: 'Slop: Medium', high: 'Slop: High' };
+        badge.hidden = false;
+        badge.dataset.level = level;
+        badge.textContent = labels[level];
       }
       function updateStats(value) {
         document.getElementById('sourceWords').textContent = wordCount(value);
@@ -721,6 +830,7 @@
         document.getElementById('resultWords').textContent = wordCount(currentText);
         document.getElementById('resultChars').textContent = charCount(currentText);
         document.getElementById('suggestionCount').textContent = currentBuzzwords;
+        updateSlopBadge(value);
       }
       function invalidateSuggestions() {
         renderVersion += 1;
@@ -763,6 +873,7 @@
         const version = renderVersion;
         const value = source.value;
         renderInputMirror();
+        updateInputActions();
         if (!value) {
           currentText = ''; currentMap = []; currentBuzzwords = 0;
           empty.hidden = false; result.hidden = true; copyButton.disabled = true; result.setAttribute('aria-busy', 'false');
@@ -774,6 +885,19 @@
         empty.hidden = true; result.hidden = false; copyButton.disabled = !currentText;
         updateStats(value);
         fitEditorHeight();
+      }
+      function updateInputActions() {
+        clearButton.hidden = !source.value;
+        resetEditsButton.hidden = overrides.length === 0;
+      }
+      function clearInput() {
+        window.clearTimeout(updateTimer); updateTimer = 0;
+        source.value = ''; overrides = [];
+        update(); syncMirrorScroll(); fitEditorHeight(); source.focus();
+      }
+      function resetEdits() {
+        if (!overrides.length) return;
+        overrides = []; update(); showToast('Edits reset'); source.focus();
       }
       function scheduleUpdate() {
         invalidateSuggestions();
@@ -863,7 +987,7 @@
       });
       themeButton.addEventListener('click', () => { settings.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; saveSettings(); applyTheme(); });
       systemTheme.addEventListener?.('change', () => { if (settings.theme === 'system') applyTheme(); });
-      source.addEventListener('input', () => { overrides = []; scheduleUpdate(); });
+      source.addEventListener('input', () => { overrides = []; updateInputActions(); scheduleUpdate(); });
       source.addEventListener('scroll', syncMirrorScroll);
       window.addEventListener('resize', syncMirrorScroll);
       window.visualViewport?.addEventListener('resize', syncMirrorScroll);
@@ -874,6 +998,8 @@
       inputMirror.addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.replaced')) { event.preventDefault(); revertOverride(Number(event.target.dataset.start)); } });
       copyButton.dataset.defaultIcon = 'copy';
       copyButton.addEventListener('click', () => { flushUpdate(); copyText(currentText, copyButton); });
+      clearButton.addEventListener('click', clearInput);
+      resetEditsButton.addEventListener('click', resetEdits);
       result.addEventListener('click', (event) => { const mark = event.target.closest('.buzzword'); if (mark) openMenu(mark); });
       result.addEventListener('keydown', (event) => { if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.buzzword')) { event.preventDefault(); openMenu(event.target); } });
       synonymOptions.addEventListener('click', (event) => { const button = event.target.closest('[data-synonym]'); if (button) replaceBuzzword(button.dataset.synonym); });

@@ -266,6 +266,19 @@
     .modal-header .icon { flex-shrink: 0; }
     .synonym-option:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
     @media (max-width: 360px) { .stats-bar { font-size: 10px; } }
+    @media (max-width: 768px) {
+      html, body, main { max-width: 100%; overflow-x: hidden; }
+      .editor-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+      .panel + .panel { border-left: 0; border-top: 1px solid var(--line); }
+      textarea, .input-mirror, .result-content { font-size: 16px; padding-left: 16px; padding-right: 16px; }
+      .empty-state { padding-left: 16px; padding-right: 16px; }
+      .stats-bar { flex-wrap: wrap; row-gap: 8px; }
+      .stats-bar .toolbar-actions { margin-left: auto; }
+      .controls-section { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+      .toggle-list { flex-direction: column; align-items: stretch; justify-content: start; gap: 0; margin-top: 0; }
+      .toggle { display: flex; width: 100%; min-height: 44px; }
+    }
+
     @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
   </style>
 </head>

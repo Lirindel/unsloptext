@@ -18,7 +18,7 @@ const headers = `/*
 fs.writeFileSync(path.join(root, '_headers'), headers);
 const dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
-for (const name of ['index.html', 'robots.txt', 'sitemap.xml', '_headers']) fs.copyFileSync(path.join(root, name), path.join(dist, name));
+for (const name of ['index.html', 'robots.txt', 'sitemap.xml', '_headers', 'og-image.png']) fs.copyFileSync(path.join(root, name), path.join(dist, name));
 const actual = fs.readdirSync(dist).sort();
-if (actual.join() !== ['_headers', 'index.html', 'robots.txt', 'sitemap.xml'].join()) throw Error('Unexpected files in dist: ' + actual);
+if (actual.join() !== ['_headers', 'index.html', 'og-image.png', 'robots.txt', 'sitemap.xml'].join()) throw Error('Unexpected files in dist: ' + actual);
 console.log('Release files prepared; inline script/style CSP hashes generated.');

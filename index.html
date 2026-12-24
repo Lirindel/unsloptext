@@ -186,9 +186,8 @@
     .changed { color: var(--text); }
     .slop-badge { display: inline-flex; align-items: center; min-height: 20px; padding: 1px 8px; border-radius: 99px; border: 1px solid transparent; font-family: var(--mono); font-size: 11px; line-height: 1.4; white-space: nowrap; }
     .slop-badge[hidden] { display: none; }
-    .lang-pill { min-height: 22px; padding: 1px 22px 1px 8px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23626763' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 7px center / 10px; color: var(--text); font-family: var(--mono); font-size: 11px; line-height: 1.4; appearance: none; -webkit-appearance: none; cursor: pointer; }
-    .lang-pill[hidden] { display: none; }
-    .lang-pill:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+    .lang-badge { color: var(--faint); font-family: var(--mono); font-size: 11px; line-height: 1.4; white-space: nowrap; }
+    .lang-badge[hidden] { display: none; }
     .filler-action { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 8px 9px; text-align: left; color: var(--text); font-size: 14px; font-weight: 600; }
     .filler-action:hover, .filler-action:focus-visible { background: var(--surface-muted); outline: 0; }
     .slop-badge[data-level="clean"] { background: var(--slop-clean-bg); border-color: var(--slop-clean-line); color: var(--slop-clean-text); }
@@ -249,7 +248,7 @@
     @media (min-width: 821px) {
       .editor-grid { grid-template-rows: auto minmax(0, 1fr) auto; }
       .panel { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
-      .stats-bar { height: 60px; min-height: 60px; flex-wrap: nowrap; }
+      .stats-bar { min-height: 60px; flex-wrap: nowrap; }
       .stats-bar .stats { flex-wrap: nowrap; gap: 10px; min-width: 0; white-space: nowrap; }
       .stats-bar .toolbar-actions { flex-shrink: 0; }
     }
@@ -303,6 +302,13 @@
       .toggle-list { flex-direction: column; align-items: stretch; justify-content: start; gap: 0; margin-top: 0; }
       .toggle { display: flex; width: 100%; min-height: 44px; }
     }
+
+    .result-footer { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; overflow: visible; }
+    .footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; min-width: 0; }
+    .footer-row > .stats { min-width: 0; flex-wrap: wrap; }
+    .suggestion-meta { min-width: 0; margin-left: auto; text-align: right; }
+    .footer-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+    .footer-actions .slop-badge, .footer-actions .copy-button { flex-shrink: 0; white-space: nowrap; }
 
     @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
   </style>
@@ -361,10 +367,17 @@
               <div id="synonymOptions"></div>
             </div>
           </div>
-          <div class="stats-bar" aria-live="polite">
-            <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span><span><strong id="suggestionCount">0</strong> style suggestions <span class="tip" tabindex="0" title="Optional plain-English alternatives for common AI clichés — not an AI detector" aria-label="Optional plain-English alternatives for common AI clichés — not an AI detector">ⓘ</span></span><select class="lang-pill" id="languageSelect" aria-label="Cleanup language"><option value="auto">Auto</option><option value="en">EN</option><option value="de">DE</option><option value="es">ES</option><option value="ru">RU</option></select><span class="slop-badge" id="slopBadge" hidden data-level="clean" title="Cliché density based on remaining stylistic buzzwords — updates live as you replace terms">Clean</span></div>
-            <div class="toolbar-actions">
-              <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">Copy</button>
+          <div class="stats-bar result-footer" aria-live="polite">
+            <div class="footer-row">
+              <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span></div>
+              <div class="suggestion-meta"><span id="suggestionSummary">0 style suggestions <span class="tip" tabindex="0" title="Optional plain-English alternatives for common AI clichés — not an AI detector" aria-label="Optional plain-English alternatives for common AI clichés — not an AI detector">ⓘ</span></span></div>
+            </div>
+            <div class="footer-row">
+              <span class="lang-badge" id="langBadge" hidden></span>
+              <div class="footer-actions">
+                <span class="slop-badge" id="slopBadge" hidden data-level="clean" title="Cliché density based on remaining stylistic buzzwords — updates live as you replace terms">Clean</span>
+                <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">Copy</button>
+              </div>
             </div>
           </div>
         </article>
@@ -391,7 +404,7 @@
         <span aria-hidden="true"> &middot; </span>
         <a href="https://github.com/Datatorque/unsloptext-feedback/issues/new/choose" target="_blank" rel="noopener">Feedback (Report a bug / Suggest an idea)</a>
         <span aria-hidden="true"> &middot; </span>
-        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.3.0</button>
+        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.3.2</button>
         <span class="feedback-note">Public GitHub issues — please do not share confidential text or personal information.</span>
       </p>
     </div>
@@ -403,6 +416,15 @@
       <button class="button icon-button" id="closeWhatsNew" type="button" aria-label="Close release notes" title="Close release notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="modal-body whats-new">
+      <section aria-labelledby="whatsNew132">
+        <h3 id="whatsNew132">v1.3.2</h3>
+        <ul>
+          <li>Simultaneous detection and cleanup for English, German, Spanish and Russian.</li>
+          <li>Non-clickable language badge that lists every detected language.</li>
+          <li>Footer breakdown of clichés and filler openers.</li>
+          <li>Delete filler for throat-clearing openers, with safe capitalization.</li>
+        </ul>
+      </section>
       <section aria-labelledby="whatsNew130">
         <h3 id="whatsNew130">v1.3.0</h3>
         <ul>
@@ -513,7 +535,24 @@
         'in addition to': ['besides', 'plus'],
         'in addition': ['also', 'besides'],
         furthermore: ['also', 'besides'],
-        therefore: ['so', 'as a result']
+        therefore: ['so', 'as a result'],
+        "in today's digital age": ['today', 'now'],
+        "in today's rapidly evolving landscape": ['today', 'now', 'in the current landscape'],
+        'it is worth noting that': ['note that', 'remember that'],
+        'it is worth mentioning that': ['note that', 'mention that'],
+        'it is important to note that': ['note that', 'remember that'],
+        'at the end of the day,': ['ultimately', 'in the end'],
+        'needless to say,': ['clearly', 'of course'],
+        'in conclusion,': ['finally', 'to conclude'],
+        'ultimately,': ['in the end', 'finally'],
+        'testament to': ['evidence of', 'sign of'],
+        tapestries: ['patterns', 'mixes'],
+        'game-changer': ['major improvement', 'breakthrough'],
+        'cutting-edge': ['modern', 'latest'],
+        'unlock the potential': ['realize the potential', 'use the potential'],
+        'foster innovation': ['encourage innovation', 'support innovation'],
+        'holistic approach': ['complete approach', 'broad approach'],
+        spearhead: ['lead', 'drive']
       };
       const LANGUAGE_PACKS = {
         de: {
@@ -539,9 +578,16 @@
             'ganzheitliche': ['umfassende', 'gesamte'],
             'ganzheitlichen': ['umfassenden', 'gesamten'],
             'nahtlose': ['reibungslose', 'glatte'],
-            'nahtlosen': ['reibungslosen', 'glatten']
+            'nahtlosen': ['reibungslosen', 'glatten'],
+            'es lässt sich festhalten, dass': ['festzuhalten ist', 'man kann sagen, dass'],
+            'abschließend lässt sich sagen, dass': ['abschließend', 'zum Schluss'],
+            'in einer zunehmend digitalisierten welt': ['heute', 'in der digitalen Welt'],
+            'ein weiterer wesentlicher aspekt ist': ['ein weiterer wichtiger punkt ist', 'außerdem ist'],
+            'unabdingbar': ['notwendig', 'unverzichtbar'],
+            'wegweisend': ['richtungsweisend', 'bahnbrechend'],
+            'synergien nutzen': ['zusammenarbeiten', 'Vorteile nutzen']
           },
-          fillers: ['es ist wichtig zu beachten, dass', 'zusammenfassend lässt sich sagen, dass', 'in der heutigen welt', 'in der heutigen zeit', 'ein weiterer aspekt ist']
+          fillers: ['zusammenfassend lässt sich sagen, dass', 'es lässt sich festhalten, dass', 'es ist wichtig zu beachten, dass', 'in der heutigen zeit', 'in einer zunehmend digitalisierten welt', 'ein weiterer wesentlicher aspekt ist', 'ein weiterer aspekt ist', 'abschließend lässt sich sagen, dass']
         },
         es: {
           label: 'ES',
@@ -563,9 +609,19 @@
             'holísticos': ['completos', 'globales'],
             'sin fisuras': ['sin problemas', 'perfectamente'],
             'apalancar': ['usar', 'aprovechar'],
-            'apalancan': ['usan', 'aprovechan']
+            'apalancan': ['usan', 'aprovechan'],
+            'en la era digital actual': ['hoy', 'actualmente'],
+            'por otro lado, cabe mencionar que': ['por otra parte', 'además'],
+            'es importante señalar que': ['conviene señalar que', 'hay que notar que'],
+            'en definitiva,': ['en resumen', 'al final'],
+            'en conclusión,': ['por último', 'para terminar'],
+            'desempeña un papel crucial': ['es clave', 'ayuda'],
+            'enfoque holístico': ['enfoque integral', 'enfoque global'],
+            'sin precedentes': ['inéditos', 'nunca vistos'],
+            'piedra angular': ['base', 'pilar'],
+            'panorama en constante evolución': ['panorama cambiante', 'escenario cambiante']
           },
-          fillers: ['cabe destacar que', 'en el mundo actual', 'en conclusión']
+          fillers: ['cabe destacar que', 'es importante señalar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,']
         },
         ru: {
           label: 'RU',
@@ -582,9 +638,18 @@
             'комплексный подход': ['целостный подход', 'системный подход'],
             'многогранный': ['сложный', 'разносторонний'],
             'погрузиться в': ['изучить', 'разобраться в'],
-            'подводя итог': ['итак', 'в итоге']
+            'подводя итог': ['итак', 'в итоге'],
+            'важно подчеркнуть, что': ['важно', 'стоит учесть, что'],
+            'не секрет, что': ['известно, что', 'очевидно, что'],
+            'в заключение стоит сказать, что': ['в итоге', 'итак'],
+            'в эпоху цифровизации': ['сегодня', 'в цифровую эпоху'],
+            'подводя итог,': ['итак', 'в итоге'],
+            'бесшовная интеграция': ['плавная интеграция', 'простая интеграция'],
+            'передовые решения': ['современные решения', 'новейшие решения'],
+            'открывает новые горизонты': ['открывает возможности', 'создает новые возможности'],
+            'вывести на новый уровень': ['поднять на новый уровень', 'улучшить']
           },
-          fillers: ['стоит отметить, что', 'в современном мире', 'в заключение', 'подводя итог']
+          fillers: ['стоит отметить, что', 'важно подчеркнуть, что', 'не секрет, что', 'в современном мире', 'в эпоху цифровизации', 'в заключение стоит сказать, что', 'в заключение', 'подводя итог,', 'подводя итог']
         }
       };
       const DEFAULT_SETTINGS = { invisible: true, punctuation: true, markdown: true, buzzwords: true, theme: 'system' };
@@ -596,7 +661,8 @@
       const clearButton = document.getElementById('clearButton');
       const resetEditsButton = document.getElementById('resetEditsButton');
       const toast = document.getElementById('toast');
-      const languageSelect = document.getElementById('languageSelect');
+      const langBadge = document.getElementById('langBadge');
+      const suggestionSummary = document.getElementById('suggestionSummary');
       const menu = document.getElementById('synonymMenu');
       const synonymOptions = document.getElementById('synonymOptions');
       const themeButton = document.getElementById('themeButton');
@@ -605,6 +671,7 @@
       let currentText = '';
       let currentMap = [];
       let currentBuzzwords = 0;
+      let currentFillers = 0;
       let overrides = [];
       let copyTimer = 0;
       const inputMirror = document.getElementById('inputMirror');
@@ -626,33 +693,38 @@
       const WORD_SEGMENTER = window.Intl?.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
       const GRAPHEME_SEGMENTER = window.Intl?.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
       const WORD_BOUNDARY = '\\p{L}\\p{N}\\p{M}_\\u0027\\u2019';
-      let activeDictionary = BUZZWORDS;
-      let activeLanguage = 'en';
-      let BUZZWORD_RE = buildBuzzwordRe(BUZZWORDS);
+      const LANGUAGE_CODES = ['en', 'de', 'es', 'ru'];
+      const LANGUAGE_LABELS = { en: 'EN', de: 'DE', es: 'ES', ru: 'RU' };
+      const ALL_BUZZWORDS = Object.assign({}, BUZZWORDS, ...LANGUAGE_CODES.map(code => LANGUAGE_PACKS[code]?.buzzwords || {}));
+      const activeDictionary = ALL_BUZZWORDS;
+      const BUZZWORD_RE = buildBuzzwordRe(ALL_BUZZWORDS);
       function buildBuzzwordRe(dictionary) {
         const pattern = Object.keys(dictionary).sort((a, b) => b.length - a.length).map(buzzwordSource).join('|');
         return new RegExp(`(?<![${WORD_BOUNDARY}])(${pattern})(?![${WORD_BOUNDARY}])`, 'giu');
       }
-      function setActiveDictionary(language) {
-        activeLanguage = language;
-        activeDictionary = { ...BUZZWORDS, ...(LANGUAGE_PACKS[language]?.buzzwords || {}) };
-        BUZZWORD_RE = buildBuzzwordRe(activeDictionary);
+      const DE_HINTS = new Set(['und', 'der', 'die', 'das', 'ist', 'nicht', 'mit', 'werden', 'sich', 'auch', 'für', 'eine', 'dass']);
+      const ES_HINTS = new Set(['el', 'los', 'las', 'del', 'para', 'una', 'con', 'por', 'que', 'más', 'cabe']);
+      const EN_HINTS = new Set(['the', 'and', 'is', 'of', 'to', 'that', 'with', 'this', 'are', 'for']);
+      function matchesPackItem(lower, code) {
+        const keys = code === 'en' ? Object.keys(BUZZWORDS) : Object.keys(LANGUAGE_PACKS[code]?.buzzwords || {});
+        return keys.some(phrase => lower.includes(phrase.toLocaleLowerCase()));
       }
-      function detectLanguage(value) {
+      function detectLanguages(value) {
+        // Returns every language detected in the text, always in EN, DE, ES, RU order.
+        const lower = value.toLocaleLowerCase();
+        const words = lower.match(/\p{L}+/gu) || [];
+        const count = set => words.reduce((total, word) => total + (set.has(word) ? 1 : 0), 0);
         const cyrillic = (value.match(/\p{Script=Cyrillic}/gu) || []).length;
         const latin = (value.match(/\p{Script=Latin}/gu) || []).length;
-        if (cyrillic > 0 && cyrillic >= latin * 0.5) return 'ru';
-        const words = value.toLowerCase().match(/\p{L}+/gu) || [];
-        const score = { de: 0, es: 0 };
-        for (const word of words) {
-          if (DE_HINTS.has(word)) score.de += 1;
-          if (ES_HINTS.has(word)) score.es += 1;
-        }
-        if (score.de < 2 && score.es < 2) return 'en';
-        return score.de >= score.es ? 'de' : 'es';
+        const found = {
+          en: count(EN_HINTS) >= 2 || matchesPackItem(lower, 'en'),
+          de: count(DE_HINTS) >= 2 || matchesPackItem(lower, 'de'),
+          es: count(ES_HINTS) >= 2 || matchesPackItem(lower, 'es'),
+          ru: cyrillic >= 5 || matchesPackItem(lower, 'ru')
+        };
+        const detected = LANGUAGE_CODES.filter(code => found[code]);
+        return detected.length ? detected : (words.length ? ['en'] : []);
       }
-      const DE_HINTS = new Set(['und', 'der', 'die', 'das', 'ist', 'nicht', 'mit', 'werden', 'sich', 'auch', 'für', 'eine', 'dass']);
-      const ES_HINTS = new Set(['el', 'los', 'las', 'del', 'para', 'una', 'con', 'por', 'que', 'es', 'en', 'más', 'cabe']);
       const INVISIBLE_RE = /[\u00A0\u202F\u2000-\u200A\u205F\u3000\u200B\u200C\u2060\uFEFF\u00AD\u200E\u200F\u202A-\u202E]/gu;
       const SPACE_LIKE_RE = /^[\u00A0\u202F\u2000-\u200A\u205F\u3000]$/u;
       const CURLY_QUOTE_RE = /[\u201C\u201D]/gu;
@@ -923,6 +995,7 @@
         let html = '';
         let cursor = 0;
         let found = 0;
+        let fillerFound = 0;
         const occurrences = new Map();
         value.replace(BUZZWORD_RE, (match, _term, offset) => {
           html += escapeHtml(value.slice(cursor, offset));
@@ -935,11 +1008,11 @@
           const sourceStart = map[offset] ?? offset;
           const sourceEnd = (map[offset + match.length - 1] ?? sourceStart + match.length - 1) + 1;
           html += `<mark class="buzzword" tabindex="0" role="button" data-word="${escapeHtml(word)}" data-occurrence="${occurrence}" data-source-start="${sourceStart}" data-source-end="${sourceEnd}">${escapeHtml(match)}</mark>`;
-          found += 1; cursor = offset + match.length;
+          found += 1; if (isFillerPhrase(word)) fillerFound += 1; cursor = offset + match.length;
           return match;
         });
         html += escapeHtml(value.slice(cursor));
-        return { html, found };
+        return { html, found, fillerFound };
       }
       function applyOutputReplacement(start, end, replacement) {
         const original = source.value.slice(start, end);
@@ -976,8 +1049,9 @@
         mapped = applyOverrides(mapped.text, mapped.map);
         currentText = mapped.text;
         currentMap = mapped.map;
-        const rendered = settings.buzzwords ? renderBuzzwords(mapped.text, mapped.map, value, protectedCodeMask(value)) : { html: escapeHtml(mapped.text), found: 0 };
+        const rendered = settings.buzzwords ? renderBuzzwords(mapped.text, mapped.map, value, protectedCodeMask(value)) : { html: escapeHtml(mapped.text), found: 0, fillerFound: 0 };
         currentBuzzwords = rendered.found;
+        currentFillers = rendered.fillerFound;
         return rendered.html;
       }
       function slopLevel(count, words) {
@@ -997,12 +1071,20 @@
         badge.dataset.level = level;
         badge.textContent = labels[level];
       }
+      function updateSuggestionSummary() {
+        const clichés = currentBuzzwords - currentFillers;
+        const parts = [];
+        if (clichés > 0) parts.push(`${clichés} ${clichés === 1 ? 'cliché' : 'clichés'}`);
+        if (currentFillers > 0) parts.push(`${currentFillers} ${currentFillers === 1 ? 'filler' : 'fillers'}`);
+        const text = parts.length ? parts.join(' · ') : '0 style suggestions';
+        suggestionSummary.firstChild.textContent = `${text} `;
+      }
       function updateStats(value) {
         document.getElementById('sourceWords').textContent = wordCount(value);
         document.getElementById('sourceChars').textContent = charCount(value);
         document.getElementById('resultWords').textContent = wordCount(currentText);
         document.getElementById('resultChars').textContent = charCount(currentText);
-        document.getElementById('suggestionCount').textContent = currentBuzzwords;
+        updateSuggestionSummary();
         updateSlopBadge(value);
       }
       function invalidateSuggestions() {
@@ -1051,7 +1133,7 @@
         updateInputActions();
         resolveLanguage(value);
         if (!value) {
-          currentText = ''; currentMap = []; currentBuzzwords = 0;
+          currentText = ''; currentMap = []; currentBuzzwords = 0; currentFillers = 0;
           empty.hidden = false; result.hidden = true; copyButton.disabled = true; result.setAttribute('aria-busy', 'false');
           updateStats(''); return;
         }
@@ -1063,12 +1145,9 @@
         fitEditorHeight();
       }
       function resolveLanguage(value) {
-        languageSelect.hidden = wordCount(value) === 0;
-        const detected = value ? detectLanguage(value) : 'en';
-        const language = languageSelect.value === 'auto' ? detected : languageSelect.value;
-        if (language !== activeLanguage) setActiveDictionary(language);
-
-
+        const codes = value ? detectLanguages(value) : [];
+        langBadge.hidden = codes.length === 0;
+        langBadge.textContent = codes.map(code => LANGUAGE_LABELS[code]).join(' · ');
       }
       function updateInputActions() {
         clearButton.hidden = !source.value;
@@ -1152,11 +1231,11 @@
         if (original[0] && original[0].toUpperCase() === original[0]) return replacement[0].toUpperCase() + replacement.slice(1);
         return replacement;
       }
-      const ENGLISH_FILLERS = ['it is worth noting', 'it is important to note', 'it should be noted that', 'in conclusion', 'needless to say'];
+      const ENGLISH_FILLERS = ["in today's fast-paced world", "in today's digital age", "in today's rapidly evolving landscape", 'when it comes to', 'at the end of the day,', 'needless to say,', 'in conclusion,', 'ultimately,', 'it is important to note that', 'it is worth noting that', 'it is worth mentioning that'];
       const FILLER_TAIL_RE = /^(?:[^\S\n]*,)?(?:[^\S\n]+(?:that|dass|que|что))?(?:[^\S\n]*,)?[^\S\n]+/u;
       function isFillerPhrase(word) {
-        const fillers = [...ENGLISH_FILLERS, ...(LANGUAGE_PACKS[activeLanguage]?.fillers || [])];
-        return fillers.includes(String(word || '').toLocaleLowerCase());
+        const fillers = [...ENGLISH_FILLERS, ...LANGUAGE_CODES.flatMap(code => LANGUAGE_PACKS[code]?.fillers || [])];
+        return fillers.some((filler) => comparableSuggestion(filler) === comparableSuggestion(String(word || '')));
       }
       function atSentenceStart(value, start) {
         return /(?:^|[.!?;:]\s*|\n[^\S\n]*(?:(?:[-*+>]|\d+[.)]|#{1,6})[^\S\n]*)*)$/u.test(value.slice(0, start));
@@ -1209,7 +1288,6 @@
         input.checked = Boolean(settings[input.dataset.setting]);
         input.addEventListener('change', () => { settings[input.dataset.setting] = input.checked; saveSettings(); update(); });
       });
-      languageSelect.addEventListener('change', () => { update(); showToast(`Cleanup language: ${languageSelect.selectedOptions[0].textContent}`); });
       themeButton.addEventListener('click', () => { settings.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; saveSettings(); applyTheme(); });
       systemTheme.addEventListener?.('change', () => { if (settings.theme === 'system') applyTheme(); });
       source.addEventListener('input', () => { overrides = []; updateInputActions(); scheduleUpdate(); });

@@ -23,6 +23,7 @@ UnslopText is distributed as a self-contained static web application consisting 
 - `_headers` (strict CSP and security headers for Cloudflare Pages / static hosts)
 - `robots.txt`
 - `sitemap.xml`
+- `og-image.png`
 
 To preview locally:
 

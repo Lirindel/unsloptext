@@ -574,7 +574,7 @@
             'einen wichtigen beitrag leisten': ['helfen', 'beitragen'],
             'maßgeblich': ['stark', 'deutlich'],
             'nahtlos': ['reibungslos', 'glatt'],
-            'bahnbrechend': ['neu', 'wegweisend'],
+            'bahnbrechend': ['neu', 'richtungsweisend'],
             'ganzheitlich': ['umfassend', 'gesamt'],
             'vielschichtig': ['komplex', 'vielfältig'],
             'in der heutigen zeit': ['heute', 'derzeit'],
@@ -591,7 +591,7 @@
             'in einer zunehmend digitalisierten welt': ['heute', 'in der digitalen Welt'],
             'ein weiterer wesentlicher aspekt ist': ['ein weiterer wichtiger punkt ist', 'außerdem ist'],
             'unabdingbar': ['notwendig', 'unverzichtbar'],
-            'wegweisend': ['richtungsweisend', 'bahnbrechend'],
+            'wegweisend': ['richtungsweisend', 'zukunftsweisend'],
             'synergien nutzen': ['zusammenarbeiten', 'Vorteile nutzen']
           },
           fillers: ['zusammenfassend lässt sich sagen, dass', 'es lässt sich festhalten, dass', 'es ist wichtig zu beachten, dass', 'in der heutigen zeit', 'in einer zunehmend digitalisierten welt', 'ein weiterer wesentlicher aspekt ist', 'ein weiterer aspekt ist', 'abschließend lässt sich sagen, dass']
@@ -599,7 +599,7 @@
         es: {
           label: 'ES',
           buzzwords: {
-            'cabe destacar que': ['es importante señalar que', 'hay que señalar que'],
+            'cabe destacar que': ['conviene señalar que', 'vale la pena mencionar que'],
             'en el mundo actual': ['hoy', 'actualmente'],
             'en conclusión': ['por último', 'para terminar'],
             'sumergirse en': ['explorar', 'examinar'],
@@ -619,7 +619,6 @@
             'apalancan': ['usan', 'aprovechan'],
             'en la era digital actual': ['hoy', 'actualmente'],
             'por otro lado, cabe mencionar que': ['por otra parte', 'además'],
-            'es importante señalar que': ['conviene señalar que', 'hay que notar que'],
             'en definitiva,': ['en resumen', 'al final'],
             'en conclusión,': ['por último', 'para terminar'],
             'desempeña un papel crucial': ['es clave', 'ayuda'],
@@ -628,7 +627,7 @@
             'piedra angular': ['base', 'pilar'],
             'panorama en constante evolución': ['panorama cambiante', 'escenario cambiante']
           },
-          fillers: ['cabe destacar que', 'es importante señalar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,']
+          fillers: ['cabe destacar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,']
         },
         ru: {
           label: 'RU',
@@ -1013,6 +1012,7 @@
           const occurrence = occurrences.get(word) || 0;
           occurrences.set(word, occurrence + 1);
           const sourceStart = map[offset] ?? offset;
+          if (isAppliedReplacement(sourceStart)) { html += escapeHtml(match); cursor = offset + match.length; return match; }
           const sourceEnd = (map[offset + match.length - 1] ?? sourceStart + match.length - 1) + 1;
           html += `<mark class="buzzword" tabindex="0" role="button" data-word="${escapeHtml(word)}" data-occurrence="${occurrence}" data-source-start="${sourceStart}" data-source-end="${sourceEnd}">${escapeHtml(match)}</mark>`;
           found += 1; if (isFillerPhrase(word)) fillerFound += 1; cursor = offset + match.length;
@@ -1025,6 +1025,10 @@
         const original = source.value.slice(start, end);
         overrides = overrides.filter((item) => item.start !== start);
         overrides.push({ start, end, original, replacement });
+      }
+      function isAppliedReplacement(sourceStart) {
+        // An accepted replacement or filler removal is resolved: its inserted text is not matched again.
+        return overrides.some((item) => item.start === sourceStart && !item.quiet && item.replacement);
       }
       function applyOverrides(text, map) {
         if (!overrides.length) return { text, map };

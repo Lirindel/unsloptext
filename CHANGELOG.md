@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.3.3 — Unpublished
+
+- Removed the double border above the footer by dropping the bottom border on the cleanup controls and tightening the spacing above the footer.
+- Removed a stray period in the footer privacy line.
+- Recalculated CSP hashes for the inline style block.
+
+This is a local build. It is not the latest stable release and has not been published.
+
 ## v1.0.2 — 2026-11-26
 
 - Published the reviewed rc.3 implementation as the v1.0.2 stable release without changing the application design or feature set.

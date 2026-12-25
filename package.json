@@ -1,6 +1,6 @@
 {
   "name": "unsloptext",
-  "version": "1.0.2",
+  "version": "1.3.3",
   "private": true,
   "description": "Development-only verification tools for UnslopText.",
   "type": "commonjs",

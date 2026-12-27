@@ -4,15 +4,15 @@
 
 # UnslopText
 
-Local-first cleanup for copied text. Keep the meaning, cut the AI noise—remove invisible characters, unwanted formatting, and overused stylistic clichés right in your browser without sending text to a server.
+Local-first cleanup for copied text. Keep the meaning, cut the AI noise-remove invisible characters, unwanted formatting, and overused stylistic clichés right in your browser without sending text to a server.
 
 **Current version: v1.3.3** · [Production site](https://unsloptext.com/) · [Feedback & Bug Reports](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose)
 
 ## What it does
 
-- **Unified split-pane workspace:** Keyboard-first layout with `autofocus` and synchronized auto-growing editors—paste on the left, copy clean text on the right.
+- **Unified split-pane workspace:** Keyboard-first layout with `autofocus` and synchronized auto-growing editors-paste on the left, copy clean text on the right.
 - **Deterministic text cleanup:** Strips invisible Unicode characters (zero-width spaces, soft hyphens, directional marks), normalizes non-breaking/typographical spaces and smart punctuation, and cleanly removes Markdown syntax (including headings, emphasis, links, inline code, blockquotes, and `~~strikethrough~~`).
-- **One-click style suggestions & revert:** Highlights a curated dictionary of common AI clichés and inflected forms in the output without claiming to detect AI authorship. Accepted replacements stay highlighted in muted grey in the original input pane—click any grey highlight on the left to revert it immediately.
+- **One-click style suggestions & revert:** Highlights a curated dictionary of common AI clichés and inflected forms in the output without claiming to detect AI authorship. Accepted replacements stay highlighted in muted grey in the original input pane-click any grey highlight on the left to revert it immediately.
 - **100% local & private:** Everything runs in memory inside your browser. Zero tracking, zero analytics, no ads, and no accounts.
 - **Light & dark themes:** Respects system color preferences with accessible keyboard navigation and strict Content Security Policy (CSP) headers.
 

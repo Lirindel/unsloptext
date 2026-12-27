@@ -54,4 +54,4 @@ The browser suite also covers exact synonym occurrence selection, reliable clean
 
 ## Development tools
 
-Runtime dependencies are browser APIs only. Local verification uses Node.js, the project-local Playwright Core, PNG, ZXing and jsQR development packages, plus a configured or standard Chromium-compatible browser. Graphify CLI 0.9.58 provides the ignored generated graph; `GRAPH_REPORT.md` remains the lightweight reviewable map. The footer links to the separate public feedback tracker without sending editor content.
+Runtime dependencies are browser APIs only. Local verification uses Node.js, the project-local Playwright Core, PNG, ZXing and jsQR development packages, plus a configured or standard Chromium-compatible browser. The footer links to the separate public feedback tracker without sending editor content.

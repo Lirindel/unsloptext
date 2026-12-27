@@ -39,8 +39,14 @@ dist/
 release-test-results.json
 maintenance-test-results.json
 
-# Generated Graphify data and visualizations
+# Local project notes and generated files
+/AGENTS.md
+/.unslop-ui/
+/.graphifyignore
+/GRAPH_REPORT.md
+/PROJECT_STATUS.md
+/docs/reports/
+/RELEASE-REPORT*.md
 graphify-out/
 .graphify_analysis.json
 .graphify_labels.json
-.codex/

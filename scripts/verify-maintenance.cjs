@@ -56,7 +56,7 @@ const makeBeforeAfter = (beforePath, afterPath, outputPath) => {
   return true;
 };
 const captureBefore = async browser => {
-  const beforePath = path.join(root, '.codex', 'maintenance-before.png');
+  const beforePath = path.join(screenshotDir, 'maintenance-before.png');
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
   const page = await context.newPage();
   try {

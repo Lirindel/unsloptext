@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="UnslopText cleans copied text locally by removing unwanted formatting, invisible characters, and common AI buzzwords.">
+  <meta name="description" content="UnslopText v1.4.0: AI slop detector & cleaner. Strips invisible characters, stray Markdown, and overused AI clichés locally in your browser.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="UnslopText">
   <meta property="og:title" content="UnslopText — Local-first cleanup for copied AI text">
@@ -17,6 +17,8 @@
   <meta name="twitter:description" content="Strip invisible Unicode characters, stray Markdown, and overused AI clichés right in your browser.">
   <meta name="twitter:image" content="https://unsloptext.com/og-image.png">
   <meta name="theme-color" content="#fafafa">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="canonical" href="https://unsloptext.com/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fff' stroke='%23171717' stroke-width='2'/%3E%3Cpath d='M10 10v7c0 3.5 2.3 5 6 5s6-1.5 6-5v-7' fill='none' stroke='%23171717' stroke-width='2.4'/%3E%3C/svg%3E">
   <title>UnslopText — Clean AI Text, Invisible Characters &amp; Formatting</title>
@@ -198,9 +200,23 @@
     .button.quiet { background: transparent; border-color: var(--line); color: var(--muted); }
     .button.quiet:hover:not(:disabled) { background: var(--surface-muted); border-color: var(--line-strong); color: var(--text); }
 
-    .controls-section { margin-top: 28px; padding: 18px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .controls-section { margin-top: 28px; padding: 18px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+    .preset-list { order: 1; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset-pill { min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .preset-pill:hover { background: var(--surface-muted); border-color: var(--line-strong); color: var(--text); }
+    .preset-pill[aria-pressed="true"], .preset-pill.active { background: var(--text); border-color: var(--text); color: var(--surface); }
+    .preset-pill:focus-visible, #autoCleanButton:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .controls-section > .toggle-list { order: 2; flex-basis: 100%; margin-left: 0; }
     .controls-label { color: var(--muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
-    .toggle-list { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 8px 18px; }
+    .toggle-list { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 10px 16px; }
+    .toggle-item { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+    .tip-label { border-bottom: 1px dotted #9ca3af; cursor: help; }
+    .tip-label:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .tip-popover { position: absolute; z-index: 5; left: 0; top: calc(100% + 8px); width: max-content; max-width: 260px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 13px/1.45 var(--sans); box-shadow: 0 8px 22px rgba(0,0,0,.16); text-align: left; white-space: normal; }
+    .tip-popover { display: none; }
+    .toggle-item:has(.tip-label:hover) .tip-popover, .tip-popover.is-open { display: block; }
+    .tip-label[aria-expanded="true"] { color: var(--text); }
+    .preset-item { position: relative; display: inline-flex; align-items: center; gap: 4px; }
     .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; user-select: none; min-height: 40px; }
     .toggle input { position: absolute; opacity: 0; pointer-events: none; }
     .switch { position: relative; width: 34px; height: 20px; border-radius: 99px; background: var(--switch-off); transition: background .15s ease; }
@@ -299,8 +315,9 @@
       .stats-bar { flex-wrap: wrap; row-gap: 8px; }
       .stats-bar .toolbar-actions { margin-left: auto; }
       .controls-section { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
-      .toggle-list { flex-direction: column; align-items: stretch; justify-content: start; gap: 0; margin-top: 0; }
-      .toggle { display: flex; width: 100%; min-height: 44px; }
+      .toggle-list { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; margin-top: 0; }
+      .toggle-item { display: flex; width: 100%; min-height: 44px; }
+      .toggle { display: flex; flex: 1; width: 100%; min-height: 44px; }
     }
 
     .result-footer { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; overflow: visible; }
@@ -375,6 +392,7 @@
             <div class="footer-row">
               <span class="lang-badge" id="langBadge" hidden></span>
               <div class="footer-actions">
+                <button class="button small quiet" id="autoCleanButton" type="button" hidden title="Apply all remaining replacements and filler deletions. Each edit can still be reverted from the left pane." aria-label="Auto-clean all remaining suggestions">Auto-clean all</button>
                 <span class="slop-badge" id="slopBadge" hidden data-level="clean" title="Cliché density based on remaining stylistic buzzwords — updates live as you replace terms">Clean</span>
                 <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">Copy</button>
               </div>
@@ -385,11 +403,32 @@
 
       <section class="controls-section" aria-labelledby="cleanupHeading">
         <span class="controls-label" id="cleanupHeading">Cleanup controls</span>
+        <div class="preset-list" role="group" aria-label="Destination presets">
+          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets.">For Email / Docs</button>
+          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages.">For Slack / Notion</button>
+          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal.">Strict Plain Text</button>
+        </div>
         <div class="toggle-list">
-          <label class="toggle"><input type="checkbox" data-setting="invisible" checked><span class="switch" aria-hidden="true"></span><span>Strip invisible characters</span><span class="tip" title="Removes zero-width spaces, soft hyphens, and non-breaking spaces">ⓘ</span></label>
-          <label class="toggle"><input type="checkbox" data-setting="punctuation" checked><span class="switch" aria-hidden="true"></span><span>Normalize punctuation</span></label>
-          <label class="toggle"><input type="checkbox" data-setting="markdown" checked><span class="switch" aria-hidden="true"></span><span>Strip Markdown</span></label>
-          <label class="toggle"><input type="checkbox" data-setting="buzzwords" checked><span class="switch" aria-hidden="true"></span><span>Highlight AI buzzwords</span></label>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="invisible" checked aria-describedby="tip-invisible"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip invisible characters</span></label>
+            <span class="tip-popover" id="tip-invisible" role="tooltip">Removes zero-width spaces, soft hyphens and directional marks, and turns non-breaking spaces into normal spaces.</span>
+          </span>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="punctuation" checked aria-describedby="tip-punctuation"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Normalize punctuation</span></label>
+            <span class="tip-popover" id="tip-punctuation" role="tooltip">Converts curly quotes and em dashes to plain punctuation and collapses repeated spaces.</span>
+          </span>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="markdown" checked aria-describedby="tip-markdown"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip Markdown</span></label>
+            <span class="tip-popover" id="tip-markdown" role="tooltip">Removes Markdown syntax such as headings, bold, links and code fences, keeping the text inside.</span>
+          </span>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="buzzwords" checked aria-describedby="tip-buzzwords"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Highlight AI buzzwords</span></label>
+            <span class="tip-popover" id="tip-buzzwords" role="tooltip">Highlights common AI clichés in the output so you can click to replace them or delete filler openers.</span>
+          </span>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="emojiBullets" aria-describedby="tip-emoji"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip emoji bullets</span></label>
+            <span class="tip-popover" id="tip-emoji" role="tooltip">Removes a leading AI emoji such as 🚀, 💡 or ✅ from the start of a line, keeping the text.</span>
+          </span>
         </div>
       </section>
 
@@ -404,7 +443,7 @@
         <span aria-hidden="true"> &middot; </span>
         <a href="https://github.com/Datatorque/unsloptext-feedback/issues/new/choose" target="_blank" rel="noopener">Feedback (Report a bug / Suggest an idea)</a>
         <span aria-hidden="true"> &middot; </span>
-        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.3.3</button>
+        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.4.0</button>
         <span class="feedback-note">Public GitHub issues — please do not share confidential text or personal information.</span>
       </p>
     </div>
@@ -416,6 +455,15 @@
       <button class="button icon-button" id="closeWhatsNew" type="button" aria-label="Close release notes" title="Close release notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="modal-body whats-new">
+      <section aria-labelledby="whatsNew140">
+        <h3 id="whatsNew140">v1.4.0 · AI slop detector &amp; cleaner</h3>
+        <ul>
+          <li>Destination presets: For Email / Docs, For Slack / Notion, and Strict Plain Text.</li>
+          <li>Auto-clean all applies every remaining suggestion in one click; each edit stays revertible.</li>
+          <li>Optional emoji bullet stripping for AI list lines, plus expanded 2026 email and intro fillers in EN, DE, ES and RU.</li>
+          <li>Installable offline app with an Android share target: shared text opens and cleans automatically.</li>
+        </ul>
+      </section>
       <section aria-labelledby="whatsNew133">
         <h3 id="whatsNew133">v1.3.3</h3>
         <ul>
@@ -559,10 +607,31 @@
         'unlock the potential': ['realize the potential', 'use the potential'],
         'foster innovation': ['encourage innovation', 'support innovation'],
         'holistic approach': ['complete approach', 'broad approach'],
-        spearhead: ['lead', 'drive']
+        spearhead: ['lead', 'drive'],
+        'i hope this email finds you well': ['hope you are well'],
+        'i hope this message finds you well': ['hope you are well'],
+        'i hope you are doing well': ['hope you are well'],
+        'i trust this email finds you well': ['hope you are well'],
+        'i wanted to reach out to': ['I am writing to'],
+        'i am reaching out to': ['I am writing to'],
+        'just wanted to circle back': ['following up'],
+        'circling back on': ['following up on'],
+        'touch base': ['talk', 'check in'],
+        'please do not hesitate to reach out': ['feel free to contact me'],
+        'please don\'t hesitate to reach out': ['feel free to contact me'],
+        'looking forward to hearing from you': ['I look forward to your reply'],
+        'thank you for your time and consideration': ['thanks for your time'],
+        'in today\'s fast-paced digital landscape': ['today'],
+        'in the ever-changing world of': ['in'],
+        'dive deep into': ['examine', 'look closely at'],
+        'deep dive': ['close look', 'review'],
+        'unlock new possibilities': ['open new options'],
+        'empower': ['enable', 'help'],
+        'empowering': ['enabling', 'helping'],
+        'game-changing': ['useful', 'major'],
+        'synergy': ['collaboration', 'cooperation']
       };
-      const LANGUAGE_PACKS = {
-        de: {
+      const PACK_DE = {
           label: 'DE',
           buzzwords: {
             'zusammenfassend lässt sich sagen, dass': ['insgesamt', 'kurz gesagt'],
@@ -592,11 +661,24 @@
             'ein weiterer wesentlicher aspekt ist': ['ein weiterer wichtiger punkt ist', 'außerdem ist'],
             'unabdingbar': ['notwendig', 'unverzichtbar'],
             'wegweisend': ['richtungsweisend', 'zukunftsweisend'],
-            'synergien nutzen': ['zusammenarbeiten', 'Vorteile nutzen']
+            'synergien nutzen': ['zusammenarbeiten', 'Vorteile nutzen'],
+            'ich hoffe, diese nachricht erreicht sie gut': ['ich hoffe, es geht Ihnen gut'],
+            'ich hoffe, diese e-mail erreicht sie gut': ['ich hoffe, es geht Ihnen gut'],
+            'ich hoffe, es geht ihnen gut': ['ich hoffe, es geht Ihnen gut'],
+            'ich wollte mich bei ihnen melden': ['ich schreibe Ihnen'],
+            'ich melde mich bei ihnen, um': ['ich schreibe Ihnen, um'],
+            'ich wollte nur kurz nachfragen': ['ich frage kurz nach'],
+            'ich freue mich auf ihre rückmeldung': ['ich freue mich auf Ihre Antwort'],
+            'zögern sie nicht, sich zu melden': ['melden Sie sich gern'],
+            'vielen dank für ihre zeit und ihr verständnis': ['danke für Ihre Zeit'],
+            'in der heutigen schnelllebigen welt': ['heute'],
+            'in der sich schnell wandelnden welt von heute': ['heute'],
+            'tiefer eintauchen': ['genauer betrachten'],
+            'auf den punkt gebracht': ['kurz gesagt']
           },
-          fillers: ['zusammenfassend lässt sich sagen, dass', 'es lässt sich festhalten, dass', 'es ist wichtig zu beachten, dass', 'in der heutigen zeit', 'in einer zunehmend digitalisierten welt', 'ein weiterer wesentlicher aspekt ist', 'ein weiterer aspekt ist', 'abschließend lässt sich sagen, dass']
-        },
-        es: {
+          fillers: ['zusammenfassend lässt sich sagen, dass', 'es lässt sich festhalten, dass', 'es ist wichtig zu beachten, dass', 'in der heutigen zeit', 'in einer zunehmend digitalisierten welt', 'ein weiterer wesentlicher aspekt ist', 'ein weiterer aspekt ist', 'abschließend lässt sich sagen, dass', 'ich hoffe, diese nachricht erreicht sie gut', 'ich hoffe, diese e-mail erreicht sie gut', 'ich hoffe, es geht ihnen gut', 'ich wollte nur kurz nachfragen', 'in der heutigen schnelllebigen welt']
+      };
+      const PACK_ES = {
           label: 'ES',
           buzzwords: {
             'cabe destacar que': ['conviene señalar que', 'vale la pena mencionar que'],
@@ -625,11 +707,21 @@
             'enfoque holístico': ['enfoque integral', 'enfoque global'],
             'sin precedentes': ['inéditos', 'nunca vistos'],
             'piedra angular': ['base', 'pilar'],
-            'panorama en constante evolución': ['panorama cambiante', 'escenario cambiante']
+            'panorama en constante evolución': ['panorama cambiante', 'escenario cambiante'],
+            'espero que este correo le encuentre bien': ['espero que esté bien'],
+            'espero que este mensaje le encuentre bien': ['espero que esté bien'],
+            'espero que se encuentre bien': ['espero que esté bien'],
+            'me pongo en contacto con usted para': ['le escribo para'],
+            'quería ponerme en contacto con usted': ['le escribo'],
+            'no dude en contactarme': ['escríbame si necesita algo'],
+            'en el panorama digital de hoy': ['hoy'],
+            'en el entorno digital actual': ['hoy'],
+            'ahondar en': ['examinar', 'analizar'],
+            'un enfoque integral': ['un enfoque completo']
           },
-          fillers: ['cabe destacar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,']
-        },
-        ru: {
+          fillers: ['cabe destacar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,', 'espero que este correo le encuentre bien', 'espero que este mensaje le encuentre bien', 'espero que se encuentre bien', 'en el panorama digital de hoy', 'en el entorno digital actual']
+      };
+      const PACK_RU = {
           label: 'RU',
           buzzwords: {
             'стоит отметить, что': ['важно', 'отмечу, что'],
@@ -653,12 +745,32 @@
             'бесшовная интеграция': ['плавная интеграция', 'простая интеграция'],
             'передовые решения': ['современные решения', 'новейшие решения'],
             'открывает новые горизонты': ['открывает возможности', 'создает новые возможности'],
-            'вывести на новый уровень': ['поднять на новый уровень', 'улучшить']
+            'вывести на новый уровень': ['поднять на новый уровень', 'улучшить'],
+            'надеюсь, это письмо застанет вас в добром здравии': ['надеюсь, у вас все хорошо'],
+            'надеюсь, вы в порядке': ['надеюсь, у вас все хорошо'],
+            'пишу вам, чтобы': ['пишу, чтобы'],
+            'хотел бы уточнить': ['уточню'],
+            'хочу обратить ваше внимание на то, что': ['обращаю внимание, что'],
+            'буду рад обратной связи': ['жду вашего ответа'],
+            'не стесняйтесь обращаться': ['обращайтесь'],
+            'в условиях цифровой трансформации': ['сейчас'],
+            'в эпоху быстрых изменений': ['сейчас'],
+            'глубоко погрузиться в': ['подробно разобрать']
           },
-          fillers: ['стоит отметить, что', 'важно подчеркнуть, что', 'не секрет, что', 'в современном мире', 'в эпоху цифровизации', 'в заключение стоит сказать, что', 'в заключение', 'подводя итог,', 'подводя итог']
-        }
+          fillers: ['стоит отметить, что', 'важно подчеркнуть, что', 'не секрет, что', 'в современном мире', 'в эпоху цифровизации', 'в заключение стоит сказать, что', 'в заключение', 'подводя итог,', 'подводя итог', 'надеюсь, это письмо застанет вас в добром здравии', 'надеюсь, вы в порядке', 'в условиях цифровой трансформации', 'в эпоху быстрых изменений']
       };
-      const DEFAULT_SETTINGS = { invisible: true, punctuation: true, markdown: true, buzzwords: true, theme: 'system' };
+      const LANGUAGE_PACKS = {
+        de: PACK_DE,
+        es: PACK_ES,
+        ru: PACK_RU
+      };
+      const DEFAULT_SETTINGS = { invisible: true, punctuation: true, markdown: true, buzzwords: true, emojiBullets: false, theme: 'system' };
+      const PRESETS = {
+        email: { label: 'For Email / Docs', settings: { invisible: true, punctuation: true, markdown: true, buzzwords: true, emojiBullets: false } },
+        slack: { label: 'For Slack / Notion', settings: { invisible: true, punctuation: true, markdown: false, buzzwords: true, emojiBullets: true } },
+        strict: { label: 'Strict Plain Text', settings: { invisible: true, punctuation: true, markdown: true, buzzwords: true, emojiBullets: true } }
+      };
+      const EMOJI_BULLET_RE = /^([ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?)(?:(?!\u00A9|\u00AE|\u2122)[\p{Extended_Pictographic}\u2600-\u27BF]\uFE0F?[ \t]*)+/gud;
       const settingsKey = 'text-unslop-settings-v1';
       const source = document.getElementById('sourceText');
       const result = document.getElementById('resultContent');
@@ -754,7 +866,7 @@
         try {
           const saved = JSON.parse(localStorage.getItem(settingsKey) || '{}');
           const next = { ...DEFAULT_SETTINGS };
-          ['invisible', 'punctuation', 'markdown', 'buzzwords'].forEach((key) => { if (typeof saved[key] === 'boolean') next[key] = saved[key]; });
+          ['invisible', 'punctuation', 'markdown', 'buzzwords', 'emojiBullets'].forEach((key) => { if (typeof saved[key] === 'boolean') next[key] = saved[key]; });
           if (['light', 'dark', 'system'].includes(saved.theme)) next.theme = saved.theme;
           return next;
         } catch (_) { return { ...DEFAULT_SETTINGS }; }
@@ -963,6 +1075,27 @@
         }
         return { text: output.join(''), map: outputMap, changes };
       }
+      function stripEmojiBulletsMapped(value, map) {
+        // Removes leading AI emoji bullets (🚀 💡 ✅ ⚠️ …) at the start of a line, with trailing spaces.
+        // Indentation and an optional list marker are kept; fenced code lines are never changed.
+        let inFence = false;
+        const output = [];
+        const outputMap = [];
+        let changes = 0;
+        let lineStart = 0;
+        for (let index = 0; index <= value.length; index += 1) {
+          if (index !== value.length && value[index] !== '\n') continue;
+          const line = value.slice(lineStart, index);
+          const lineMap = map.slice(lineStart, index);
+          let emitted = { text: line, map: lineMap, changes: 0 };
+          if (/^\s*```/u.test(line)) inFence = !inFence;
+          else if (!inFence) emitted = replaceMapped(line, lineMap, EMOJI_BULLET_RE, match => ({ text: match[1], map: mappedCapture(match, lineMap, 1) }));
+          output.push(emitted.text); for (const sourceIndex of emitted.map) outputMap.push(sourceIndex); changes += emitted.changes;
+          if (index < value.length) { output.push('\n'); outputMap.push(map[index]); }
+          lineStart = index + 1;
+        }
+        return { text: output.join(''), map: outputMap, changes };
+      }
       function escapeRegex(value) { return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'); }
       function buzzwordSource(phrase) {
         return phrase.split(/\s+/u).map((part) => escapeRegex(part).replace(/['\u2019]/gu, "['\u2019]")).join('\\s+');
@@ -1056,6 +1189,7 @@
         let mapped = { text: value, map: createSourceMap(value), changes: 0 };
         if (settings.invisible) mapped = combineMapped(mapped, stripInvisibleMapped(mapped.text, mapped.map));
         if (settings.punctuation) mapped = combineMapped(mapped, normalizePunctuationMapped(mapped.text, mapped.map));
+        if (settings.emojiBullets) mapped = combineMapped(mapped, stripEmojiBulletsMapped(mapped.text, mapped.map));
         if (settings.markdown) mapped = combineMapped(mapped, stripMarkdownMapped(mapped.text, mapped.map));
         mapped = applyOverrides(mapped.text, mapped.map);
         currentText = mapped.text;
@@ -1089,6 +1223,7 @@
         if (currentFillers > 0) parts.push(`${currentFillers} ${currentFillers === 1 ? 'filler' : 'fillers'}`);
         const text = parts.length ? parts.join(' · ') : '0 style suggestions';
         suggestionSummary.firstChild.textContent = `${text} `;
+        autoCleanButton.hidden = currentBuzzwords === 0;
       }
       function updateStats(value) {
         document.getElementById('sourceWords').textContent = wordCount(value);
@@ -1295,9 +1430,95 @@
         applyOutputReplacement(start, end, replacement);
         closeMenu(); update(); showToast('Suggestion applied');
       }
+      const autoCleanButton = document.getElementById('autoCleanButton');
+      const presetButtons = [...document.querySelectorAll('[data-preset]')];
+      let activePreset = '';
+      function syncSettingInputs() {
+        document.querySelectorAll('input[data-setting]').forEach((input) => { input.checked = Boolean(settings[input.dataset.setting]); });
+      }
+      function setActivePreset(key) {
+        activePreset = key;
+        presetButtons.forEach((button) => {
+          const on = button.dataset.preset === key;
+          button.setAttribute('aria-pressed', String(on));
+          button.classList.toggle('active', on);
+        });
+      }
+      function matchPreset() {
+        return Object.keys(PRESETS).find((key) => Object.keys(PRESETS[key].settings).every((name) => settings[name] === PRESETS[key].settings[name])) || '';
+      }
+      function applyPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        settings = { ...settings, ...preset.settings };
+        saveSettings(); syncSettingInputs(); setActivePreset(key); update(); showToast(`Preset: ${preset.label}`);
+      }
+      function autoCleanAll() {
+        // Applies every remaining cliché replacement and filler deletion. Each edit is an override, so it stays revertible.
+        const marks = [...result.querySelectorAll('.buzzword:not([aria-disabled="true"])')];
+        let applied = 0;
+        for (const mark of marks) {
+          const start = Number(mark.dataset.sourceStart);
+          const end = Number(mark.dataset.sourceEnd);
+          const selected = mark.textContent || mark.dataset.word;
+          if (!Number.isInteger(start) || !Number.isInteger(end) || end <= start) continue;
+          if (overrides.some((item) => item.start < end && item.end > start)) continue;
+          if (comparableSuggestion(source.value.slice(start, end)) !== comparableSuggestion(selected)) continue;
+          const next = isFillerPhrase(mark.dataset.word) ? fillerNextIndex(start, end) : -1;
+          if (next >= 0) { applyFillerRemoval(start, end, next); applied += 1; continue; }
+          const synonym = (activeDictionary[mark.dataset.word] || [])[0];
+          if (!synonym) continue;
+          applyOutputReplacement(start, end, preserveCase(selected, synonym));
+          applied += 1;
+        }
+        update();
+        showToast(applied ? `Auto-cleaned ${applied} ${applied === 1 ? 'item' : 'items'}` : 'Nothing left to auto-clean');
+      }
+      function readSharedText() {
+        // Web Share Target: ?text= first, with a #text= fallback for hash-based hosting.
+        const fromQuery = new URLSearchParams(window.location.search).get('text');
+        if (fromQuery) return fromQuery;
+        return new URLSearchParams(window.location.hash.replace(/^#/u, '')).get('text') || '';
+      }
+      function loadSharedText() {
+        const sharedText = readSharedText();
+        if (!sharedText) return;
+        source.value = sharedText;
+        overrides = [];
+        update();
+        // file:// and some hosts reject replaceState; the shared text is already loaded, so ignore that.
+        try { window.history.replaceState({}, '', window.location.pathname); } catch (e) {}
+      }
+      const tipLabels = [...document.querySelectorAll('.tip-label')];
+      function closeTips(except) {
+        tipLabels.forEach((label) => {
+          if (label === except) return;
+          label.setAttribute('aria-expanded', 'false');
+          label.closest('.toggle-item').querySelector('.tip-popover').classList.remove('is-open');
+        });
+      }
+      tipLabels.forEach((label) => {
+        label.setAttribute('aria-expanded', 'false');
+        label.addEventListener('click', (event) => {
+          event.preventDefault(); // Keeps a label tap from toggling the switch.
+          event.stopPropagation();
+          const popover = label.closest('.toggle-item').querySelector('.tip-popover');
+          const open = !popover.classList.contains('is-open');
+          closeTips(label);
+          label.setAttribute('aria-expanded', String(open));
+          popover.classList.toggle('is-open', open);
+        });
+        label.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); label.click(); }
+        });
+      });
+      document.addEventListener('click', (event) => { if (!event.target.closest('.tip-label, .tip-popover')) closeTips(null); });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeTips(null); });
+      presetButtons.forEach((button) => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
+      autoCleanButton.addEventListener('click', autoCleanAll);
       document.querySelectorAll('input[data-setting]').forEach((input) => {
         input.checked = Boolean(settings[input.dataset.setting]);
-        input.addEventListener('change', () => { settings[input.dataset.setting] = input.checked; saveSettings(); update(); });
+        input.addEventListener('change', () => { settings[input.dataset.setting] = input.checked; saveSettings(); setActivePreset(matchPreset()); update(); });
       });
       themeButton.addEventListener('click', () => { settings.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; saveSettings(); applyTheme(); });
       systemTheme.addEventListener?.('change', () => { if (settings.theme === 'system') applyTheme(); });
@@ -1331,6 +1552,11 @@
       whatsNewDialog.addEventListener('click', (event) => { if (event.target === whatsNewDialog) whatsNewDialog.close(); });
       whatsNewDialog.addEventListener('close', () => whatsNewTrigger.focus());
       document.getElementById('copyright-year').textContent = new Date().getFullYear();
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* App works without offline cache. */ }); });
+      }
+      setActivePreset(matchPreset());
+      loadSharedText();
       applyTheme(); update();
     })();
   </script>

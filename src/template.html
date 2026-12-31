@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="UnslopText v1.4.0: AI slop detector & cleaner. Strips invisible characters, stray Markdown, and overused AI clichés locally in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="UnslopText">
+  <meta property="og:title" content="UnslopText — Local-first cleanup for copied AI text">
+  <meta property="og:description" content="Strip invisible Unicode characters, stray Markdown, and overused AI clichés right in your browser. Zero tracking, 100% local.">
+  <meta property="og:url" content="https://unsloptext.com">
+  <meta property="og:image" content="https://unsloptext.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="UnslopText — Local-first cleanup for copied AI text">
+  <meta name="twitter:description" content="Strip invisible Unicode characters, stray Markdown, and overused AI clichés right in your browser.">
+  <meta name="twitter:image" content="https://unsloptext.com/og-image.png">
+  <meta name="theme-color" content="#fafafa">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="canonical" href="https://unsloptext.com/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fff' stroke='%23171717' stroke-width='2'/%3E%3Cpath d='M10 10v7c0 3.5 2.3 5 6 5s6-1.5 6-5v-7' fill='none' stroke='%23171717' stroke-width='2.4'/%3E%3C/svg%3E">
+  <title>UnslopText — Clean AI Text, Invisible Characters &amp; Formatting</title>
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebApplication","name":"UnslopText","url":"https://unsloptext.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires a modern browser with JavaScript enabled","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
+  <style>
+@@STYLE@@
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <a class="brand" href="#top" aria-label="UnslopText home">
+        <span class="brand-mark" aria-hidden="true">U</span>
+        <span class="brand-name">UnslopText</span>
+      </a>
+      <div class="header-actions">
+        <button class="button icon-button theme-toggle" id="themeButton" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.1A8.5 8.5 0 0 1 8.9 3.5 8.5 8.5 0 1 0 20.5 15.1Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="shell">
+      <section class="intro" aria-labelledby="pageTitle">
+        <div>
+          <h1 id="pageTitle">Paste and clean</h1>
+        </div>
+        <p class="intro-copy">Clean up invisible characters, unwanted formatting, and a few overused AI buzzwords, right in your browser.</p>
+      </section>
+
+      <section class="editor-grid" aria-label="Text editor">
+        <article class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Input</span>
+          </div>
+          <div class="text-input">
+            <textarea id="sourceText" spellcheck="true" autofocus aria-label="Source text" placeholder="Paste your text here...&#10;&#10;**Project update**&#10;&#10;Our team needs to delve into the latest results — and prepare a clear response."></textarea>
+            <div id="inputMirror" class="input-mirror" aria-hidden="true"></div>
+          </div>
+          <div class="stats-bar">
+            <div class="stats" aria-live="polite"><span><strong id="sourceWords">0</strong> words</span><span><strong id="sourceChars">0</strong> chars</span></div>
+            <div class="toolbar-actions">
+              <button class="button small quiet" id="resetEditsButton" type="button" hidden>Reset edits</button>
+              <button class="button small quiet" id="clearButton" type="button" hidden>Clear</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Cleaned text</span>
+          </div>
+          <div class="result-wrap">
+            <div id="emptyState" class="empty-state"><p>Your cleaned text will appear here.</p></div>
+            <div id="resultContent" class="result-content" hidden aria-label="Cleaned text" tabindex="0"></div>
+            <div id="synonymMenu" class="synonym-menu" hidden role="menu" aria-label="Replace buzzword">
+              <div class="menu-label">Replace with</div>
+              <div id="synonymOptions"></div>
+            </div>
+          </div>
+          <div class="stats-bar result-footer" aria-live="polite">
+            <div class="footer-row">
+              <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span></div>
+              <div class="suggestion-meta"><span id="suggestionSummary">0 style suggestions <span class="tip" tabindex="0" title="Optional plain-English alternatives for common AI clichés — not an AI detector" aria-label="Optional plain-English alternatives for common AI clichés — not an AI detector">ⓘ</span></span></div>
+            </div>
+            <div class="footer-row">
+              <span class="lang-badge" id="langBadge" hidden></span>
+              <div class="footer-actions">
+                <button class="button small quiet" id="autoCleanButton" type="button" hidden title="Apply all remaining replacements and filler deletions. Each edit can still be reverted from the left pane." aria-label="Auto-clean all remaining suggestions">Auto-clean all</button>
+                <span class="slop-badge" id="slopBadge" hidden data-level="clean" title="Cliché density based on remaining stylistic buzzwords — updates live as you replace terms">Clean</span>
+                <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">Copy</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="controls-section" aria-labelledby="cleanupHeading">
+        <span class="controls-label" id="cleanupHeading">Cleanup controls</span>
+        <div class="preset-list" role="group" aria-label="Destination presets">
+          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets.">For Email / Docs</button>
+          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages.">For Slack / Notion</button>
+          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal.">Strict Plain Text</button>
+        </div>
+        <div class="toggle-list">
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="invisible" checked aria-describedby="tip-invisible"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip invisible characters</span></label>
+            <span class="tip-popover" id="tip-invisible" role="tooltip">Removes zero-width spaces, soft hyphens and directional marks, and turns non-breaking spaces into normal spaces.</span>
+          </span>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="punctuation" checked aria-describedby="tip-punctuation"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Normalize punctuation</span></label>
+            <span class="tip-popover" id="tip-punctuation" role="tooltip">Converts curly quotes and em dashes to plain punctuation and collapses repeated spaces.</span>
+          </span>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="markdown" checked aria-describedby="tip-markdown"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip Markdown</span></label>
+            <span class="tip-popover" id="tip-markdown" role="tooltip">Removes Markdown syntax such as headings, bold, links and code fences, keeping the text inside.</span>
+          </span>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="buzzwords" checked aria-describedby="tip-buzzwords"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Highlight AI buzzwords</span></label>
+            <span class="tip-popover" id="tip-buzzwords" role="tooltip">Highlights common AI clichés in the output so you can click to replace them or delete filler openers.</span>
+          </span>
+          <span class="toggle-item">
+            <label class="toggle"><input type="checkbox" data-setting="emojiBullets" aria-describedby="tip-emoji"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip emoji bullets</span></label>
+            <span class="tip-popover" id="tip-emoji" role="tooltip">Removes a leading AI emoji such as 🚀, 💡 or ✅ from the start of a line, keeping the text.</span>
+          </span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell footer-stack">
+      <p>Text is processed locally in your browser &middot; &copy; <span id="copyright-year">2026</span> UnslopText. Open source under MIT License.</p>
+      <p class="footer-links">
+        <a class="source-link" href="https://github.com/Lirindel/unsloptext" target="_blank" rel="noopener" title="View source code on GitHub" aria-label="View source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z" fill="currentColor"/></svg>Source code</a>
+        <span aria-hidden="true"> &middot; </span>
+        <a href="https://github.com/Datatorque/unsloptext-feedback/issues/new/choose" target="_blank" rel="noopener">Feedback (Report a bug / Suggest an idea)</a>
+        <span aria-hidden="true"> &middot; </span>
+        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.4.0</button>
+        <span class="feedback-note">Public GitHub issues — please do not share confidential text or personal information.</span>
+      </p>
+    </div>
+  </footer>
+
+  <dialog id="whatsNewDialog" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="modal-header">
+      <div><h2 id="whatsNewTitle">What's new</h2><p>Recent changes to UnslopText.</p></div>
+      <button class="button icon-button" id="closeWhatsNew" type="button" aria-label="Close release notes" title="Close release notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body whats-new">
+      <section aria-labelledby="whatsNew140">
+        <h3 id="whatsNew140">v1.4.0 · AI slop detector &amp; cleaner</h3>
+        <ul>
+          <li>Destination presets: For Email / Docs, For Slack / Notion, and Strict Plain Text.</li>
+          <li>Auto-clean all applies every remaining suggestion in one click; each edit stays revertible.</li>
+          <li>Optional emoji bullet stripping for AI list lines, plus expanded 2026 email and intro fillers in EN, DE, ES and RU.</li>
+          <li>Installable offline app with an Android share target: shared text opens and cleans automatically.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="whatsNew133">
+        <h3 id="whatsNew133">v1.3.3</h3>
+        <ul>
+          <li>Removed the extra border above the footer and tightened the spacing around the cleanup controls.</li>
+          <li>Removed a stray period in the footer privacy line.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="whatsNew132">
+        <h3 id="whatsNew132">v1.3.2</h3>
+        <ul>
+          <li>Simultaneous detection and cleanup for English, German, Spanish and Russian.</li>
+          <li>Non-clickable language badge that lists every detected language.</li>
+          <li>Footer breakdown of clichés and filler openers.</li>
+          <li>Delete filler for throat-clearing openers, with safe capitalization.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="whatsNew130">
+        <h3 id="whatsNew130">v1.3.0</h3>
+        <ul>
+          <li>Multi-language packs for English, German, Spanish and Russian.</li>
+          <li>One-click filler removal.</li>
+          <li>Copy-artifact cleanup.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="whatsNew120">
+        <h3 id="whatsNew120">v1.2.0</h3>
+        <ul>
+          <li>Live Slop Score that updates as you replace terms.</li>
+          <li>Code Block Shield that leaves fenced and inline code untouched.</li>
+          <li>Contextual Clear and Reset buttons.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="whatsNew110">
+        <h3 id="whatsNew110">v1.1.0</h3>
+        <ul>
+          <li>Unified split-pane diff view.</li>
+          <li>Click a replaced word to revert it.</li>
+        </ul>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+
+  <script>
+@@SCRIPT@@
+  </script>
+</body>
+</html>

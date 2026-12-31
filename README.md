@@ -6,15 +6,42 @@
 
 Local-first cleanup for copied text. Keep the meaning, cut the AI noise—remove invisible characters, unwanted formatting, and overused stylistic clichés right in your browser without sending text to a server.
 
-**Current version: v1.3.3** · [Production site](https://unsloptext.com/) · [Feedback & Bug Reports](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose)
+**Current version: v1.4.0 · AI slop detector & cleaner** · [Production site](https://unsloptext.com/) · [Feedback & Bug Reports](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose)
 
 ## What it does
 
 - **Unified split-pane workspace:** Keyboard-first layout with `autofocus` and synchronized auto-growing editors—paste on the left, copy clean text on the right.
 - **Deterministic text cleanup:** Strips invisible Unicode characters (zero-width spaces, soft hyphens, directional marks), normalizes non-breaking/typographical spaces and smart punctuation, and cleanly removes Markdown syntax (including headings, emphasis, links, inline code, blockquotes, and `~~strikethrough~~`).
 - **One-click style suggestions & revert:** Highlights a curated dictionary of common AI clichés and inflected forms in the output without claiming to detect AI authorship. Accepted replacements stay highlighted in muted grey in the original input pane—click any grey highlight on the left to revert it immediately.
+- **Destination presets & Auto-clean all (v1.4.0):** One click for For Email / Docs, For Slack / Notion, or Strict Plain Text. Auto-clean all applies every remaining suggestion, and each edit stays revertible from the left pane.
+- **Installable offline PWA (v1.4.0):** Add to home screen on Android, iOS, or desktop. Works fully offline. Android share sheets can send text straight in via `?text=`.
 - **100% local & private:** Everything runs in memory inside your browser. Zero tracking, zero analytics, no ads, and no accounts.
 - **Light & dark themes:** Respects system color preferences with accessible keyboard navigation and strict Content Security Policy (CSP) headers.
+
+## How to Use
+
+1. **Paste on the left.** Your cleaned text appears live on the right. Click **Copy** when it looks right.
+2. **Clichés and filler openers.** Highlighted words on the right are AI clichés. Click one to choose a replacement, or click **Delete filler** on filler openers. Click **Auto-clean all** to apply every remaining suggestion at once.
+3. **Revert any edit.** Accepted edits appear as grey highlights in the left **Input** pane. Click a grey highlight to restore the original wording, or use **Reset edits** to undo all of them.
+4. **Destination presets** (one click each):
+   - **For Email / Docs:** strips Markdown and highlights buzzwords, keeps emoji bullets.
+   - **For Slack / Notion:** keeps Markdown formatting, strips emoji bullets.
+   - **Strict Plain Text:** turns on every cleanup option.
+5. **Cleanup toggles** (hover or tap the `ⓘ` for details):
+   - **Strip invisible characters:** removes zero-width spaces, soft hyphens and directional marks; non-breaking spaces become normal spaces.
+   - **Normalize punctuation:** converts curly quotes and em dashes to plain punctuation.
+   - **Strip Markdown:** removes headings, bold, links and code fences, keeping the text inside. Code blocks are kept as written.
+   - **Highlight AI buzzwords:** highlights common AI clichés so you can review them.
+   - **Strip emoji bullets:** removes a leading AI emoji such as 🚀 or ✅ from the start of a list line.
+6. **Install as an offline app (PWA):**
+   - **Android (Chrome):** open the site, then choose **Install app** or **Add to Home screen** from the menu.
+   - **iOS (Safari):** tap **Share**, then **Add to Home Screen**.
+   - Once installed, it works offline.
+7. **Share text to UnslopText:**
+   - **Android:** use the system **Share** sheet and choose UnslopText. The shared text opens and is cleaned automatically.
+   - **iOS:** the Share Sheet does not offer a web-app share target, so paste the text into the app instead.
+
+
 
 ## Quick start / Self-hosting
 

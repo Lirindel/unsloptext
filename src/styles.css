@@ -313,4 +313,26 @@
     .footer-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
     .footer-actions .slop-badge, .footer-actions .copy-button { flex-shrink: 0; white-space: nowrap; }
 
+    .rules-disclosure { display: none; }
+
+    /* Compact mobile layout. Kept last so it wins over the earlier component rules. */
+    @media (max-width: 768px) {
+      .controls-section { gap: 8px; }
+      .preset-list { flex-wrap: nowrap; gap: 6px; }
+      .preset-pill { flex: 1 1 auto; min-width: 0; padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+      .preset-prefix { display: none; }
+      .rules-disclosure { display: block; order: 2; min-height: 40px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; }
+      .rules-disclosure:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+      .controls-section > .toggle-list { display: none; order: 3; }
+      .controls-section > .toggle-list.is-open { display: flex; }
+      /* A fixed pane height keeps the page still while long texts scroll inside their panes. */
+      .text-input, .result-wrap, textarea, .result-content, .empty-state { height: 36vh; min-height: 0; max-height: 36vh; }
+      .text-input, .result-wrap { flex: none; }
+      textarea, .result-content { overflow-y: auto; }
+      /* The mirror must wrap exactly like the textarea, including the scrollbar space. */
+      textarea, .input-mirror { scrollbar-gutter: stable; }
+      .toast { top: 16px; bottom: auto; }
+    }
+    @media (max-width: 500px) { .input-mirror { padding-top: 20px; padding-bottom: 20px; } }
+
     @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }

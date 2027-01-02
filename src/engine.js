@@ -45,6 +45,7 @@
       let menuAnchor;
       const iconTimers = new WeakMap();
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const mobileViewport = window.matchMedia('(max-width: 768px)');
       const ICONS = {
         moon: '<path d="M20.5 15.1A8.5 8.5 0 0 1 8.9 3.5 8.5 8.5 0 1 0 20.5 15.1Z"/>',
         sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -800,7 +801,15 @@
         const preset = PRESETS[key];
         if (!preset) return;
         settings = { ...settings, ...preset.settings };
-        saveSettings(); syncSettingInputs(); setActivePreset(key); update(); showToast(`Preset: ${preset.label}`);
+        saveSettings(); syncSettingInputs(); setActivePreset(key); keepMobileScroll(update); showToast(`Preset: ${preset.label}`);
+      }
+      function keepMobileScroll(action) {
+        // Re-rendering can change the page height; on mobile the reader stays where they tapped.
+        if (!mobileViewport.matches) { action(); return; }
+        const { scrollX, scrollY } = window;
+        action();
+        window.scrollTo(scrollX, scrollY);
+        window.requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
       }
       function autoCleanAll() {
         // Applies every remaining cliché replacement and filler deletion. Each edit is an override, so it stays revertible.
@@ -824,7 +833,7 @@
           applyOutputReplacement(start, end, preserveCase(selected, synonym));
           applied += 1;
         }
-        update();
+        keepMobileScroll(update);
         showToast(applied ? `Auto-cleaned ${applied} ${applied === 1 ? 'item' : 'items'}` : 'Nothing left to auto-clean');
       }
       function readSharedText() {
@@ -880,6 +889,12 @@
         if (!modifier) return;
         if (event.key === 'Enter' && !event.shiftKey && !autoCleanButton.hidden) { event.preventDefault(); autoCleanAll(); }
         else if (event.shiftKey && event.key.toLowerCase() === 'c' && !event.altKey) { event.preventDefault(); flushUpdate(); copyText(currentText, copyButton); }
+      });
+      const rulesDisclosure = document.getElementById('rulesDisclosure');
+      rulesDisclosure.addEventListener('click', () => {
+        const open = document.getElementById('cleanupRules').classList.toggle('is-open');
+        rulesDisclosure.setAttribute('aria-expanded', String(open));
+        rulesDisclosure.querySelector('.rules-caret').textContent = open ? '▴' : '▾';
       });
       presetButtons.forEach((button) => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
       autoCleanButton.addEventListener('click', autoCleanAll);

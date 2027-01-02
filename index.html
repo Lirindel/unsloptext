@@ -341,6 +341,28 @@
     .footer-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
     .footer-actions .slop-badge, .footer-actions .copy-button { flex-shrink: 0; white-space: nowrap; }
 
+    .rules-disclosure { display: none; }
+
+    /* Compact mobile layout. Kept last so it wins over the earlier component rules. */
+    @media (max-width: 768px) {
+      .controls-section { gap: 8px; }
+      .preset-list { flex-wrap: nowrap; gap: 6px; }
+      .preset-pill { flex: 1 1 auto; min-width: 0; padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+      .preset-prefix { display: none; }
+      .rules-disclosure { display: block; order: 2; min-height: 40px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; }
+      .rules-disclosure:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+      .controls-section > .toggle-list { display: none; order: 3; }
+      .controls-section > .toggle-list.is-open { display: flex; }
+      /* A fixed pane height keeps the page still while long texts scroll inside their panes. */
+      .text-input, .result-wrap, textarea, .result-content, .empty-state { height: 36vh; min-height: 0; max-height: 36vh; }
+      .text-input, .result-wrap { flex: none; }
+      textarea, .result-content { overflow-y: auto; }
+      /* The mirror must wrap exactly like the textarea, including the scrollbar space. */
+      textarea, .input-mirror { scrollbar-gutter: stable; }
+      .toast { top: 16px; bottom: auto; }
+    }
+    @media (max-width: 500px) { .input-mirror { padding-top: 20px; padding-bottom: 20px; } }
+
     @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
   </style>
 </head>
@@ -418,11 +440,12 @@
       <section class="controls-section" aria-labelledby="cleanupHeading">
         <span class="controls-label" id="cleanupHeading">Cleanup controls</span>
         <div class="preset-list" role="group" aria-label="Destination presets">
-          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets.">For Email / Docs</button>
-          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages.">For Slack / Notion</button>
-          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal.">Strict Plain Text</button>
+          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets."><span class="preset-prefix">For </span>Email / Docs</button>
+          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages."><span class="preset-prefix">For </span>Slack / Notion</button>
+          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal."><span class="preset-prefix">Strict </span>Plain Text</button>
         </div>
-        <div class="toggle-list">
+        <button class="rules-disclosure" id="rulesDisclosure" type="button" aria-expanded="false" aria-controls="cleanupRules">Customize rules <span class="rules-caret" aria-hidden="true">▾</span></button>
+        <div class="toggle-list" id="cleanupRules">
           <span class="toggle-item">
             <label class="toggle"><input type="checkbox" data-setting="invisible" checked aria-describedby="tip-invisible"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip invisible characters</span></label>
             <span class="tip-popover" id="tip-invisible" role="tooltip">Removes zero-width spaces, soft hyphens and directional marks, and turns non-breaking spaces into normal spaces.</span>
@@ -866,6 +889,7 @@
       let menuAnchor;
       const iconTimers = new WeakMap();
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const mobileViewport = window.matchMedia('(max-width: 768px)');
       const ICONS = {
         moon: '<path d="M20.5 15.1A8.5 8.5 0 0 1 8.9 3.5 8.5 8.5 0 1 0 20.5 15.1Z"/>',
         sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -1621,7 +1645,15 @@
         const preset = PRESETS[key];
         if (!preset) return;
         settings = { ...settings, ...preset.settings };
-        saveSettings(); syncSettingInputs(); setActivePreset(key); update(); showToast(`Preset: ${preset.label}`);
+        saveSettings(); syncSettingInputs(); setActivePreset(key); keepMobileScroll(update); showToast(`Preset: ${preset.label}`);
+      }
+      function keepMobileScroll(action) {
+        // Re-rendering can change the page height; on mobile the reader stays where they tapped.
+        if (!mobileViewport.matches) { action(); return; }
+        const { scrollX, scrollY } = window;
+        action();
+        window.scrollTo(scrollX, scrollY);
+        window.requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
       }
       function autoCleanAll() {
         // Applies every remaining cliché replacement and filler deletion. Each edit is an override, so it stays revertible.
@@ -1645,7 +1677,7 @@
           applyOutputReplacement(start, end, preserveCase(selected, synonym));
           applied += 1;
         }
-        update();
+        keepMobileScroll(update);
         showToast(applied ? `Auto-cleaned ${applied} ${applied === 1 ? 'item' : 'items'}` : 'Nothing left to auto-clean');
       }
       function readSharedText() {
@@ -1701,6 +1733,12 @@
         if (!modifier) return;
         if (event.key === 'Enter' && !event.shiftKey && !autoCleanButton.hidden) { event.preventDefault(); autoCleanAll(); }
         else if (event.shiftKey && event.key.toLowerCase() === 'c' && !event.altKey) { event.preventDefault(); flushUpdate(); copyText(currentText, copyButton); }
+      });
+      const rulesDisclosure = document.getElementById('rulesDisclosure');
+      rulesDisclosure.addEventListener('click', () => {
+        const open = document.getElementById('cleanupRules').classList.toggle('is-open');
+        rulesDisclosure.setAttribute('aria-expanded', String(open));
+        rulesDisclosure.querySelector('.rules-caret').textContent = open ? '▴' : '▾';
       });
       presetButtons.forEach((button) => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
       autoCleanButton.addEventListener('click', autoCleanAll);

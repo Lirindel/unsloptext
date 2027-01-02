@@ -103,11 +103,12 @@
       <section class="controls-section" aria-labelledby="cleanupHeading">
         <span class="controls-label" id="cleanupHeading">Cleanup controls</span>
         <div class="preset-list" role="group" aria-label="Destination presets">
-          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets.">For Email / Docs</button>
-          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages.">For Slack / Notion</button>
-          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal.">Strict Plain Text</button>
+          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets."><span class="preset-prefix">For </span>Email / Docs</button>
+          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages."><span class="preset-prefix">For </span>Slack / Notion</button>
+          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal."><span class="preset-prefix">Strict </span>Plain Text</button>
         </div>
-        <div class="toggle-list">
+        <button class="rules-disclosure" id="rulesDisclosure" type="button" aria-expanded="false" aria-controls="cleanupRules">Customize rules <span class="rules-caret" aria-hidden="true">▾</span></button>
+        <div class="toggle-list" id="cleanupRules">
           <span class="toggle-item">
             <label class="toggle"><input type="checkbox" data-setting="invisible" checked aria-describedby="tip-invisible"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip invisible characters</span></label>
             <span class="tip-popover" id="tip-invisible" role="tooltip">Removes zero-width spaces, soft hyphens and directional marks, and turns non-breaking spaces into normal spaces.</span>

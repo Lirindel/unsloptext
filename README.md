@@ -6,7 +6,7 @@
 
 Local-first cleanup for copied text. Keep the meaning, cut the AI noise—remove invisible characters, unwanted formatting, and overused stylistic clichés right in your browser without sending text to a server.
 
-**Current version: v1.4.0 · AI slop detector & cleaner** · [Production site](https://unsloptext.com/) · [Feedback & Bug Reports](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose)
+**Current version: v1.4.1 · AI slop detector & cleaner** · [Production site](https://unsloptext.com/) · [Feedback & Bug Reports](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose)
 
 ## What it does
 

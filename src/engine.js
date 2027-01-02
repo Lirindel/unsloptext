@@ -1,5 +1,6 @@
     (() => {
       'use strict';
+      // UnslopText v1.4.1
       /*@@DICTIONARIES@@*/
       const LANGUAGE_PACKS = {
         de: PACK_DE,
@@ -23,6 +24,9 @@
       const toast = document.getElementById('toast');
       const langBadge = document.getElementById('langBadge');
       const suggestionSummary = document.getElementById('suggestionSummary');
+      const suggestionTip = document.getElementById('suggestionTip');
+      const suggestionPopover = document.getElementById('suggestionPopover');
+      const suggestionRhythm = document.getElementById('suggestionRhythm');
       const menu = document.getElementById('synonymMenu');
       const synonymOptions = document.getElementById('synonymOptions');
       const themeButton = document.getElementById('themeButton');
@@ -55,11 +59,14 @@
       const WORD_BOUNDARY = '\\p{L}\\p{N}\\p{M}_\\u0027\\u2019';
       const LANGUAGE_CODES = ['en', 'de', 'es', 'ru'];
       const LANGUAGE_LABELS = { en: 'EN', de: 'DE', es: 'ES', ru: 'RU' };
-      const ALL_BUZZWORDS = Object.assign({}, BUZZWORDS, ...LANGUAGE_CODES.map(code => LANGUAGE_PACKS[code]?.buzzwords || {}));
+      // Keys are lowercased because matches are looked up by their lowercased text.
+      const ALL_BUZZWORDS = Object.fromEntries(Object.entries(Object.assign({}, BUZZWORDS, ...LANGUAGE_CODES.map(code => LANGUAGE_PACKS[code]?.buzzwords || {}))).map(([phrase, list]) => [phrase.toLowerCase(), list]));
       const activeDictionary = ALL_BUZZWORDS;
+      const PLACEHOLDER_SOURCE = '\\[[A-Z][A-Z ]{1,40}\\]';
       const BUZZWORD_RE = buildBuzzwordRe(ALL_BUZZWORDS);
+      const PLACEHOLDER_EXACT_RE = /^\[[A-Z][A-Z ]{1,40}\]$/u;
       function buildBuzzwordRe(dictionary) {
-        const pattern = Object.keys(dictionary).sort((a, b) => b.length - a.length).map(buzzwordSource).join('|');
+        const pattern = [PLACEHOLDER_SOURCE, ...Object.keys(dictionary).sort((a, b) => b.length - a.length).map(buzzwordSource)].join('|');
         return new RegExp(`(?<![${WORD_BOUNDARY}])(${pattern})(?![${WORD_BOUNDARY}])`, 'giu');
       }
       const DE_HINTS = new Set(['und', 'der', 'die', 'das', 'ist', 'nicht', 'mit', 'werden', 'sich', 'auch', 'für', 'eine', 'dass']);
@@ -383,13 +390,15 @@
           if (!isSafeSuggestion(value, offset, offset + match.length, map, sourceValue, codeMask)) {
             html += escapeHtml(match); cursor = offset + match.length; return match;
           }
+          if (match[0] === '[' && !PLACEHOLDER_EXACT_RE.test(match)) { html += escapeHtml(match); cursor = offset + match.length; return match; }
           const word = match.toLowerCase();
           const occurrence = occurrences.get(word) || 0;
           occurrences.set(word, occurrence + 1);
           const sourceStart = map[offset] ?? offset;
           if (isAppliedReplacement(sourceStart)) { html += escapeHtml(match); cursor = offset + match.length; return match; }
           const sourceEnd = (map[offset + match.length - 1] ?? sourceStart + match.length - 1) + 1;
-          html += `<mark class="buzzword" tabindex="0" role="button" data-word="${escapeHtml(word)}" data-occurrence="${occurrence}" data-source-start="${sourceStart}" data-source-end="${sourceEnd}">${escapeHtml(match)}</mark>`;
+          const kind = isFillerPhrase(word) ? 'filler' : 'cliche';
+          html += `<mark class="buzzword ${kind}" tabindex="0" role="button" data-word="${escapeHtml(word)}" data-occurrence="${occurrence}" data-source-start="${sourceStart}" data-source-end="${sourceEnd}">${escapeHtml(match)}</mark>`;
           found += 1; if (isFillerPhrase(word)) fillerFound += 1; cursor = offset + match.length;
           return match;
         });
@@ -397,9 +406,19 @@
         return { html, found, fillerFound };
       }
       function applyOutputReplacement(start, end, replacement) {
-        const original = source.value.slice(start, end);
-        overrides = overrides.filter((item) => item.start !== start);
-        overrides.push({ start, end, original, replacement });
+        // Keeps a standalone English article agreeing with the replacement: "an ideal" becomes "a qualified".
+        // The article is folded into the same source-anchored span, so all offsets stay in original-text coordinates.
+        const before = source.value.slice(Math.max(0, start - 4), start);
+        const article = /(?:^|[^\p{L}\p{N}_])an\s+$/iu.exec(before);
+        let from = start;
+        let text = replacement;
+        if (article && !/^[aeiou]/iu.test(replacement)) {
+          from = start - article[0].length + article[0].search(/an\s+$/iu);
+          text = (source.value[from] === 'A' ? 'A' : 'a') + ' ' + replacement;
+        }
+        const original = source.value.slice(from, end);
+        overrides = overrides.filter((item) => item.start !== from);
+        overrides.push({ start: from, end, original, replacement: text });
       }
       function isAppliedReplacement(sourceStart) {
         // An accepted replacement or filler removal is resolved: its inserted text is not matched again.
@@ -407,22 +426,58 @@
       }
       function applyOverrides(text, map) {
         if (!overrides.length) return { text, map };
-        const active = overrides.filter((item) => source.value.slice(item.start, item.end) === item.original);
+        // Guard: only well-formed, in-bounds, non-empty spans whose original text still matches are kept.
+        // Spans are sorted by start; any span overlapping an earlier accepted span is skipped so no edit is applied twice.
+        const valid = overrides
+          .filter((item) => Number.isInteger(item.start) && Number.isInteger(item.end)
+            && item.start >= 0 && item.end > item.start && item.end <= source.value.length
+            && source.value.slice(item.start, item.end) === item.original)
+          .sort((a, b) => a.start - b.start || b.end - a.end);
+        const active = [];
+        for (const item of valid) {
+          const last = active[active.length - 1];
+          if (last && item.start < last.end) continue;
+          active.push(item);
+        }
         overrides = active;
+        // A conjunction whose two sides were both removed is hidden too. It is derived here, so reverting either side restores it.
+        const edits = active.slice();
+        for (let i = 1; i < active.length; i += 1) {
+          const before = active[i - 1];
+          const after = active[i];
+          if ((before.filler || before.quiet) && after.filler && /^(?:and|or|nor|but)[^\S\n]+$/iu.test(source.value.slice(before.end, after.start))) {
+            edits.push({ start: before.end, end: after.start, replacement: '' });
+          }
+        }
         const outputText = [];
         const outputMap = [];
         let index = 0;
+        // Set after a sentence-opening filler is removed; the next emitted word takes the capital.
+        let capitalize = false;
+        const emit = (chunk, sourceIndex, rest) => {
+          let out = chunk;
+          if (capitalize && chunk) {
+            if (/\S/u.test(chunk)) {
+              // A joining word stays lowercase: it continues a sentence rather than opening one.
+              if (!/^(?:and|or|nor|but)(?!\p{L})/u.test(rest)) out = chunk[0].toLocaleUpperCase() + chunk.slice(1);
+              capitalize = false;
+            } else if (chunk.includes('\n')) capitalize = false;
+          }
+          outputText.push(out);
+          for (let i = 0; i < out.length; i += 1) outputMap.push(sourceIndex);
+        };
         while (index < text.length) {
           const sourceIndex = map[index] ?? index;
-          const item = active.find((entry) => sourceIndex === entry.start);
+          const item = edits.find((entry) => sourceIndex === entry.start);
           if (item) {
-            outputText.push(item.replacement);
-            for (let i = 0; i < item.replacement.length; i += 1) outputMap.push(sourceIndex);
+            emit(item.replacement, sourceIndex, item.replacement);
+            if (item.capitalize) capitalize = true;
+            // Always consume at least the current character so the loop can never stall.
+            index += 1;
             while (index < text.length && (map[index] ?? index) < item.end) index += 1;
             continue;
           }
-          outputText.push(text[index]);
-          outputMap.push(sourceIndex);
+          emit(text[index], sourceIndex, text.slice(index, index + 4));
           index += 1;
         }
         return { text: outputText.join(''), map: outputMap };
@@ -458,6 +513,14 @@
         badge.dataset.level = level;
         badge.textContent = labels[level];
       }
+      function sentenceRhythm(value) {
+        const sentences = value.split(/[.!?]+[\s\n]+|\n+/u).map(s => wordCount(s)).filter(n => n > 0);
+        if (sentences.length < 3) return null;
+        const mean = sentences.reduce((a, b) => a + b, 0) / sentences.length;
+        const variance = sentences.reduce((a, b) => a + (b - mean) ** 2, 0) / sentences.length;
+        const cv = mean > 0 ? Math.sqrt(variance) / mean : 0;
+        return cv < 0.35 ? 'Even (robotic)' : 'Varied (natural)';
+      }
       function updateSuggestionSummary() {
         const clichés = currentBuzzwords - currentFillers;
         const parts = [];
@@ -465,6 +528,10 @@
         if (currentFillers > 0) parts.push(`${currentFillers} ${currentFillers === 1 ? 'filler' : 'fillers'}`);
         const text = parts.length ? parts.join(' · ') : '0 style suggestions';
         suggestionSummary.firstChild.textContent = `${text} `;
+        const rhythm = sentenceRhythm(source.value);
+        suggestionRhythm.hidden = !rhythm;
+        suggestionRhythm.textContent = rhythm ? `Sentence rhythm: ${rhythm}` : '';
+        if (!rhythm) setSuggestionTip(false);
         autoCleanButton.hidden = currentBuzzwords === 0;
       }
       function updateStats(value) {
@@ -591,6 +658,11 @@
         if (!menu.hidden && menu.contains(document.activeElement)) menuAnchor?.focus();
         menu.hidden = true; synonymOptions.replaceChildren();
       }
+      function hasReplacements(word) {
+        // Empty or missing replacement lists are treated as filler-only entries, so the popover is never blank.
+        const replacements = activeDictionary[word];
+        return Boolean(replacements) && replacements.length > 0;
+      }
       function openMenu(mark) {
         if (!mark.isConnected || mark.getAttribute('aria-disabled') === 'true' || mark.dataset.renderVersion !== String(renderVersion)) return;
         menuAnchor = mark;
@@ -600,12 +672,15 @@
         menu.dataset.sourceEnd = mark.dataset.sourceEnd || '';
         menu.dataset.activeText = mark.textContent || mark.dataset.word;
         synonymOptions.replaceChildren();
-        if (isFillerPhrase(mark.dataset.word) && fillerNextIndex(Number(mark.dataset.sourceStart), Number(mark.dataset.sourceEnd)) >= 0) {
+        if (isPlaceholderToken(mark.dataset.word)) {
+          const filler = document.createElement('button'); filler.className = 'synonym-option filler-action'; filler.type = 'button'; filler.role = 'menuitem'; filler.dataset.filler = 'delete'; filler.textContent = 'Delete placeholder'; synonymOptions.append(filler);
+        } else if ((isFillerPhrase(mark.dataset.word) || !hasReplacements(mark.dataset.word)) && fillerNextIndex(Number(mark.dataset.sourceStart), Number(mark.dataset.sourceEnd)) >= 0) {
           const filler = document.createElement('button'); filler.className = 'synonym-option filler-action'; filler.type = 'button'; filler.role = 'menuitem'; filler.dataset.filler = 'delete'; filler.textContent = 'Delete filler'; synonymOptions.append(filler);
         }
         (activeDictionary[mark.dataset.word] || []).forEach((synonym) => {
           const option = document.createElement('button'); option.className = 'synonym-option'; option.type = 'button'; option.role = 'menuitem'; option.dataset.synonym = synonym; option.textContent = synonym; synonymOptions.append(option);
         });
+        if (!synonymOptions.children.length) { menu.hidden = true; return; }
         menu.hidden = false;
         const rect = mark.getBoundingClientRect();
         const menuRect = menu.getBoundingClientRect();
@@ -619,9 +694,11 @@
         if (original[0] && original[0].toUpperCase() === original[0]) return replacement[0].toUpperCase() + replacement.slice(1);
         return replacement;
       }
-      const ENGLISH_FILLERS = ["in today's fast-paced world", "in today's digital age", "in today's rapidly evolving landscape", 'when it comes to', 'at the end of the day,', 'needless to say,', 'in conclusion,', 'ultimately,', 'it is important to note that', 'it is worth noting that', 'it is worth mentioning that'];
+      const ENGLISH_FILLERS = ["in today's fast-paced world", "in today's digital age", "in today's rapidly evolving landscape", 'when it comes to', 'at the end of the day,', 'needless to say,', 'in conclusion,', 'ultimately,', 'it is important to note that', 'it is worth noting that', 'it is worth mentioning that', 'As an AI language model', 'Certainly! Here is', 'Sure, here is', 'I hope this helps!', 'Hot take:', "Here's the thing:", "Let's break this down:", "What's your take?", 'Drop it in the comments', 'Repost to help someone'];
       const FILLER_TAIL_RE = /^(?:[^\S\n]*,)?(?:[^\S\n]+(?:that|dass|que|что))?(?:[^\S\n]*,)?[^\S\n]+/u;
+      const FILLER_PUNCT_TAIL_RE = /^(?:[^\S\n]*[:!?.])?[^\S\n]*/u;
       function isFillerPhrase(word) {
+        if (/^\[[a-z][a-z ]{1,40}\]$/u.test(String(word || ''))) return true;
         const fillers = [...ENGLISH_FILLERS, ...LANGUAGE_CODES.flatMap(code => LANGUAGE_PACKS[code]?.fillers || [])];
         return fillers.some((filler) => comparableSuggestion(filler) === comparableSuggestion(String(word || '')));
       }
@@ -629,28 +706,58 @@
         return /(?:^|[.!?;:]\s*|\n[^\S\n]*(?:(?:[-*+>]|\d+[.)]|#{1,6})[^\S\n]*)*)$/u.test(value.slice(0, start));
       }
       function fillerNextIndex(start, end) {
+        // Returns the index where the remaining text resumes. A filler followed by a word, end of text,
+        // a line break, or sentence punctuation is removable; otherwise -1.
         const value = source.value;
-        if (!atSentenceStart(value, start)) return -1;
         const tail = FILLER_TAIL_RE.exec(value.slice(end));
-        if (!tail) return -1;
-        const next = end + tail[0].length;
-        return /\p{L}/u.test(value[next] || '') ? next : -1;
+        if (tail) {
+          const next = end + tail[0].length;
+          if (/\p{L}/u.test(value[next] || '')) return next;
+        }
+        const punctuation = FILLER_PUNCT_TAIL_RE.exec(value.slice(end));
+        const after = end + punctuation[0].length;
+        const char = value[after];
+        return char === undefined || char === '\n' || /\p{L}/u.test(char) ? after : -1;
       }
       function applyFillerRemoval(start, end, next) {
         const value = source.value;
         const group = start;
-        overrides = overrides.filter((item) => item.start < start || item.start > next);
-        overrides.push({ start, end, original: value.slice(start, end), replacement: '', group, filler: true });
-        overrides.push({ start: end, end: next, original: value.slice(end, next), replacement: '', group, quiet: true });
-        overrides.push({ start: next, end: next + 1, original: value[next], replacement: value[next].toLocaleUpperCase(), group, quiet: true });
+        // Only edits overlapping this removal are replaced; a neighbouring edit starting at "next" is kept.
+        overrides = overrides.filter((item) => !(item.start < next && item.end > start));
+        // A filler glued to the previous sentence keeps one space so adjacent words never join.
+        // A mid-sentence filler glued to a preceding word gets one space; the following word is never capitalized.
+        const glued = start > 0 && /[\p{L}\p{N}]/u.test(value[start - 1]) && /\p{L}/u.test(value[next] || '');
+        const separator = glued || (start > 0 && /[.!?;:]/u.test(value[start - 1])) ? ' ' : '';
+        const capitalize = atSentenceStart(value, start) && /\p{L}/u.test(value[next] || '');
+        overrides.push({ start, end, original: value.slice(start, end), replacement: separator, group, filler: true, capitalize });
+        if (next > end) overrides.push({ start: end, end: next, original: value.slice(end, next), replacement: '', group, quiet: true });
+      }
+      function isPlaceholderToken(word) {
+        // Lowercased placeholder tokens such as "[company name]" from uppercase template fields.
+        return /^\[[a-z][a-z ]{1,40}\]$/u.test(String(word || ''));
+      }
+      function deletePlaceholder(start, end) {
+        // Removes the placeholder plus one adjacent space so no double space is left behind.
+        const value = source.value;
+        const isSpace = (char) => char === ' ' || char === '\t';
+        let from = start; let to = end;
+        if (from > 0 && isSpace(value[from - 1]) && !isSpace(value[to])) from -= 1;
+        else if (isSpace(value[to])) to += 1;
+        overrides = overrides.filter((item) => !(item.start < to && item.end > from));
+        overrides.push({ start: from, end: to, original: value.slice(from, to), replacement: '', filler: true });
       }
       function deleteFiller() {
         const value = source.value;
         const start = Number(menu.dataset.sourceStart);
         const end = Number(menu.dataset.sourceEnd);
         const selected = menu.dataset.activeText || menu.dataset.activeWord;
-        const valid = isFillerPhrase(menu.dataset.activeWord) && Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end > start && end <= value.length;
+        const valid = (isFillerPhrase(menu.dataset.activeWord) || !hasReplacements(menu.dataset.activeWord)) && Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end > start && end <= value.length;
         if (!valid || comparableSuggestion(value.slice(start, end)) !== comparableSuggestion(selected)) { closeMenu(); showToast('Filler unavailable'); return; }
+        if (isPlaceholderToken(menu.dataset.activeWord)) {
+          deletePlaceholder(start, end);
+          closeMenu(); update(); showToast('Placeholder removed');
+          return;
+        }
         const next = fillerNextIndex(start, end);
         if (next < 0) { closeMenu(); showToast('Filler unavailable'); return; }
         applyFillerRemoval(start, end, next);
@@ -697,15 +804,19 @@
       }
       function autoCleanAll() {
         // Applies every remaining cliché replacement and filler deletion. Each edit is an override, so it stays revertible.
-        const marks = [...result.querySelectorAll('.buzzword:not([aria-disabled="true"])')];
+        // Marks are processed from the end of the source so earlier offsets are never shifted by a prior edit.
+        const marks = [...result.querySelectorAll('.buzzword:not([aria-disabled="true"])')]
+          .sort((a, b) => Number(b.dataset.sourceStart) - Number(a.dataset.sourceStart));
         let applied = 0;
         for (const mark of marks) {
           const start = Number(mark.dataset.sourceStart);
           const end = Number(mark.dataset.sourceEnd);
           const selected = mark.textContent || mark.dataset.word;
           if (!Number.isInteger(start) || !Number.isInteger(end) || end <= start) continue;
-          if (overrides.some((item) => item.start < end && item.end > start)) continue;
+          // Quiet overrides (such as the capitalized letter after a removed filler) must not block the next mark.
+          if (overrides.some((item) => !item.quiet && item.start < end && item.end > start)) continue;
           if (comparableSuggestion(source.value.slice(start, end)) !== comparableSuggestion(selected)) continue;
+          if (isPlaceholderToken(mark.dataset.word)) { deletePlaceholder(start, end); applied += 1; continue; }
           const next = isFillerPhrase(mark.dataset.word) ? fillerNextIndex(start, end) : -1;
           if (next >= 0) { applyFillerRemoval(start, end, next); applied += 1; continue; }
           const synonym = (activeDictionary[mark.dataset.word] || [])[0];
@@ -756,6 +867,20 @@
       });
       document.addEventListener('click', (event) => { if (!event.target.closest('.tip-label, .tip-popover')) closeTips(null); });
       document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeTips(null); });
+      function setSuggestionTip(open) {
+        suggestionTip.setAttribute('aria-expanded', String(open));
+        suggestionPopover.classList.toggle('is-open', open);
+      }
+      suggestionTip.setAttribute('aria-expanded', 'false');
+      suggestionTip.addEventListener('click', (event) => { event.stopPropagation(); closeTips(null); setSuggestionTip(!suggestionPopover.classList.contains('is-open')); });
+      document.addEventListener('click', (event) => { if (!event.target.closest('#suggestionTip, #suggestionPopover')) setSuggestionTip(false); });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setSuggestionTip(false); });
+      document.addEventListener('keydown', (event) => {
+        const modifier = event.ctrlKey || event.metaKey;
+        if (!modifier) return;
+        if (event.key === 'Enter' && !event.shiftKey && !autoCleanButton.hidden) { event.preventDefault(); autoCleanAll(); }
+        else if (event.shiftKey && event.key.toLowerCase() === 'c' && !event.altKey) { event.preventDefault(); flushUpdate(); copyText(currentText, copyButton); }
+      });
       presetButtons.forEach((button) => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
       autoCleanButton.addEventListener('click', autoCleanAll);
       document.querySelectorAll('input[data-setting]').forEach((input) => {

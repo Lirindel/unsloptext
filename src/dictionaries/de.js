@@ -41,7 +41,16 @@
             'in der heutigen schnelllebigen welt': ['heute'],
             'in der sich schnell wandelnden welt von heute': ['heute'],
             'tiefer eintauchen': ['genauer betrachten'],
-            'auf den punkt gebracht': ['kurz gesagt']
+            'auf den punkt gebracht': ['kurz gesagt'],
+            'Als KI-Sprachmodell': [],
+            'Gerne! Hier ist': [],
+            'Ich hoffe, das hilft!': [],
+            'Kurz gesagt:': ['Zusammengefasst:', 'Im Kern:'],
+            'Schauen wir uns das genauer an:': ['Hier sind die Details:', 'Sehen wir uns das an:'],
+            'Was ist eure Meinung dazu?': ['Was denkt ihr darüber?', 'Wie seht ihr das?'],
+            'Schreibt es in die Kommentare': ['Schreibt unten eure Meinung', 'Schreibt unten etwas dazu'],
+            'mit großem Interesse bewerbe ich mich': ['hiermit bewerbe ich mich', 'ich bewerbe mich'],
+            'idealer Kandidat für diese Position': ['passende Kandidatin für diese Stelle', 'geeigneter Kandidat für diese Stelle']
           },
-          fillers: ['zusammenfassend lässt sich sagen, dass', 'es lässt sich festhalten, dass', 'es ist wichtig zu beachten, dass', 'in der heutigen zeit', 'in einer zunehmend digitalisierten welt', 'ein weiterer wesentlicher aspekt ist', 'ein weiterer aspekt ist', 'abschließend lässt sich sagen, dass', 'ich hoffe, diese nachricht erreicht sie gut', 'ich hoffe, diese e-mail erreicht sie gut', 'ich hoffe, es geht ihnen gut', 'ich wollte nur kurz nachfragen', 'in der heutigen schnelllebigen welt']
+          fillers: ['zusammenfassend lässt sich sagen, dass', 'es lässt sich festhalten, dass', 'es ist wichtig zu beachten, dass', 'in der heutigen zeit', 'in einer zunehmend digitalisierten welt', 'ein weiterer wesentlicher aspekt ist', 'ein weiterer aspekt ist', 'abschließend lässt sich sagen, dass', 'ich hoffe, diese nachricht erreicht sie gut', 'ich hoffe, diese e-mail erreicht sie gut', 'ich hoffe, es geht ihnen gut', 'ich wollte nur kurz nachfragen', 'in der heutigen schnelllebigen welt', 'Als KI-Sprachmodell', 'Gerne! Hier ist', 'Ich hoffe, das hilft!', 'Kurz gesagt:', 'Schauen wir uns das genauer an:', 'Was ist eure Meinung dazu?', 'Schreibt es in die Kommentare']
       };

@@ -37,7 +37,16 @@
             'en el panorama digital de hoy': ['hoy'],
             'en el entorno digital actual': ['hoy'],
             'ahondar en': ['examinar', 'analizar'],
-            'un enfoque integral': ['un enfoque completo']
+            'un enfoque integral': ['un enfoque completo'],
+            'Como modelo de lenguaje de IA': [],
+            '¡Por supuesto! Aquí tienes': [],
+            '¡Espero que esto te ayude!': [],
+            'La verdad es que:': ['Dicho de forma simple:', 'En pocas palabras:'],
+            'Analicemos esto paso a paso:': ['Veamos los detalles:', 'Vayamos por partes:'],
+            '¿Qué opinas?': ['¿Qué piensas?', '¿Tienes alguna idea?'],
+            'Déjalo en los comentarios': ['Escribe tu opinión abajo', 'Cuéntame abajo'],
+            'me entusiasma postularme para': ['me postulo para', 'quiero postularme para'],
+            'candidato ideal para este puesto': ['candidato adecuado para este puesto', 'perfil adecuado para este puesto']
           },
-          fillers: ['cabe destacar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,', 'espero que este correo le encuentre bien', 'espero que este mensaje le encuentre bien', 'espero que se encuentre bien', 'en el panorama digital de hoy', 'en el entorno digital actual']
+          fillers: ['cabe destacar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,', 'espero que este correo le encuentre bien', 'espero que este mensaje le encuentre bien', 'espero que se encuentre bien', 'en el panorama digital de hoy', 'en el entorno digital actual', 'Como modelo de lenguaje de IA', '¡Por supuesto! Aquí tienes', '¡Espero que esto te ayude!', 'La verdad es que:', 'Analicemos esto paso a paso:', '¿Qué opinas?', 'Déjalo en los comentarios']
       };

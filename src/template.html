@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="UnslopText v1.4.0: AI slop detector & cleaner. Strips invisible characters, stray Markdown, and overused AI clichés locally in your browser.">
+  <meta name="description" content="UnslopText v1.4.1: AI slop detector & cleaner. Strips invisible characters, stray Markdown, and overused AI clichés locally in your browser.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="UnslopText">
   <meta property="og:title" content="UnslopText — Local-first cleanup for copied AI text">
@@ -86,14 +86,14 @@
           <div class="stats-bar result-footer" aria-live="polite">
             <div class="footer-row">
               <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span></div>
-              <div class="suggestion-meta"><span id="suggestionSummary">0 style suggestions <span class="tip" tabindex="0" title="Optional plain-English alternatives for common AI clichés — not an AI detector" aria-label="Optional plain-English alternatives for common AI clichés — not an AI detector">ⓘ</span></span></div>
+              <div class="suggestion-meta"><span id="suggestionSummary">0 style suggestions <button class="tip" id="suggestionTip" type="button" aria-label="About style suggestions" aria-controls="suggestionPopover" aria-expanded="false">ⓘ</button></span><span class="tip-popover" id="suggestionPopover" role="tooltip"><span>Optional plain-English alternatives for common AI clichés — not an AI detector</span><span class="tip-rhythm" id="suggestionRhythm" hidden></span></span></div>
             </div>
             <div class="footer-row">
               <span class="lang-badge" id="langBadge" hidden></span>
               <div class="footer-actions">
-                <button class="button small quiet" id="autoCleanButton" type="button" hidden title="Apply all remaining replacements and filler deletions. Each edit can still be reverted from the left pane." aria-label="Auto-clean all remaining suggestions">Auto-clean all</button>
+                <button class="button small quiet" id="autoCleanButton" type="button" hidden title="Apply all remaining replacements and filler deletions. Each edit can still be reverted from the left pane. Shortcut: Ctrl+Enter (Cmd+Enter)" aria-label="Auto-clean all remaining suggestions">Auto-clean all</button>
                 <span class="slop-badge" id="slopBadge" hidden data-level="clean" title="Cliché density based on remaining stylistic buzzwords — updates live as you replace terms">Clean</span>
-                <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">Copy</button>
+                <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text. Shortcut: Ctrl+Shift+C (Cmd+Shift+C)">Copy</button>
               </div>
             </div>
           </div>
@@ -103,11 +103,12 @@
       <section class="controls-section" aria-labelledby="cleanupHeading">
         <span class="controls-label" id="cleanupHeading">Cleanup controls</span>
         <div class="preset-list" role="group" aria-label="Destination presets">
-          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets.">For Email / Docs</button>
-          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages.">For Slack / Notion</button>
-          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal.">Strict Plain Text</button>
+          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets."><span class="preset-prefix">For </span>Email / Docs</button>
+          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages."><span class="preset-prefix">For </span>Slack / Notion</button>
+          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal."><span class="preset-prefix">Strict </span>Plain Text</button>
         </div>
-        <div class="toggle-list">
+        <button class="rules-disclosure" id="rulesDisclosure" type="button" aria-expanded="false" aria-controls="cleanupRules">Customize rules <span class="rules-caret" aria-hidden="true">▾</span></button>
+        <div class="toggle-list" id="cleanupRules">
           <span class="toggle-item">
             <label class="toggle"><input type="checkbox" data-setting="invisible" checked aria-describedby="tip-invisible"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip invisible characters</span></label>
             <span class="tip-popover" id="tip-invisible" role="tooltip">Removes zero-width spaces, soft hyphens and directional marks, and turns non-breaking spaces into normal spaces.</span>
@@ -136,13 +137,13 @@
 
   <footer>
     <div class="shell footer-stack">
-      <p>Text is processed locally in your browser &middot; &copy; <span id="copyright-year">2026</span> UnslopText. Open source under MIT License.</p>
+      <p>Zero tracking &middot; No cookies &middot; Text never leaves your browser (connect-src 'none') &middot; &copy; <span id="copyright-year">2026</span> UnslopText. Open source under MIT License.</p>
       <p class="footer-links">
         <a class="source-link" href="https://github.com/Lirindel/unsloptext" target="_blank" rel="noopener" title="View source code on GitHub" aria-label="View source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z" fill="currentColor"/></svg>Source code</a>
         <span aria-hidden="true"> &middot; </span>
         <a href="https://github.com/Datatorque/unsloptext-feedback/issues/new/choose" target="_blank" rel="noopener">Feedback (Report a bug / Suggest an idea)</a>
         <span aria-hidden="true"> &middot; </span>
-        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.4.0</button>
+        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.4.1</button>
         <span class="feedback-note">Public GitHub issues — please do not share confidential text or personal information.</span>
       </p>
     </div>
@@ -154,6 +155,16 @@
       <button class="button icon-button" id="closeWhatsNew" type="button" aria-label="Close release notes" title="Close release notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="modal-body whats-new">
+      <section aria-labelledby="whatsNew141">
+        <h3 id="whatsNew141">v1.4.1</h3>
+        <ul>
+          <li>New 2026 filler and engagement-bait phrases in EN, DE, ES and RU, including AI disclaimers and cover-letter clichés.</li>
+          <li>Unfilled template placeholders such as [COMPANY NAME] are flagged as removable fillers.</li>
+          <li>Two-tone highlights: clichés in amber, fillers in coral.</li>
+          <li>Sentence rhythm shown in the ⓘ breakdown popover when there are at least three sentences.</li>
+          <li>Keyboard shortcuts: Ctrl+Enter auto-cleans, Ctrl+Shift+C copies; the footer privacy line is updated.</li>
+        </ul>
+      </section>
       <section aria-labelledby="whatsNew140">
         <h3 id="whatsNew140">v1.4.0 · AI slop detector &amp; cleaner</h3>
         <ul>

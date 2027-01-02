@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="UnslopText v1.4.0: AI slop detector & cleaner. Strips invisible characters, stray Markdown, and overused AI clichés locally in your browser.">
+  <meta name="description" content="UnslopText v1.4.1: AI slop detector & cleaner. Strips invisible characters, stray Markdown, and overused AI clichés locally in your browser.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="UnslopText">
   <meta property="og:title" content="UnslopText — Local-first cleanup for copied AI text">
@@ -42,6 +42,8 @@
       --accent: #202321;
       --accent-contrast: #fff;
       --mark: #e7e9c3;
+      --mark-cliche: #f3e3b5;
+      --mark-filler: #f6d9d3;
       --mark-text: #1d241d;
       --danger: #a04433;
       --disabled-bg: #eeeeeb;
@@ -76,6 +78,8 @@
       --accent: #eff2ed;
       --accent-contrast: #171a18;
       --mark: #4b512d;
+      --mark-cliche: #5a4a22;
+      --mark-filler: #5a2f2a;
       --mark-text: #f2f5c5;
       --disabled-bg: #2b302c;
       --disabled-text: #929b93;
@@ -182,6 +186,10 @@
     .empty-state p { max-width: 240px; margin: 0; }
     mark.buzzword { background: var(--mark); border-radius: 3px; color: var(--mark-text); padding: 1px 2px; text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
     mark.buzzword:hover { background: color-mix(in srgb, var(--mark) 78%, var(--text)); }
+    mark.buzzword.cliche { background: var(--mark-cliche); }
+    mark.buzzword.filler { background: var(--mark-filler); }
+    mark.buzzword.cliche:hover { background: color-mix(in srgb, var(--mark-cliche) 78%, var(--text)); }
+    mark.buzzword.filler:hover { background: color-mix(in srgb, var(--mark-filler) 78%, var(--text)); }
     .stats-bar { min-height: 60px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px 8px 20px; color: var(--muted); font-family: var(--mono); font-size: 11px; }
     .stats { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
     .stats strong { color: var(--text); font-weight: 500; }
@@ -323,9 +331,37 @@
     .result-footer { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; overflow: visible; }
     .footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; min-width: 0; }
     .footer-row > .stats { min-width: 0; flex-wrap: wrap; }
-    .suggestion-meta { min-width: 0; margin-left: auto; text-align: right; }
+    .suggestion-meta { position: relative; min-width: 0; margin-left: auto; text-align: right; }
+    .suggestion-meta .tip { background: none; border: 0; padding: 0; font-family: inherit; line-height: inherit; color: var(--faint); cursor: help; }
+    .suggestion-meta .tip:hover, .suggestion-meta .tip[aria-expanded="true"] { color: var(--text); }
+    .suggestion-meta .tip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .suggestion-meta .tip-popover { left: auto; right: 0; bottom: calc(100% + 8px); top: auto; z-index: 50; }
+    .tip-rhythm { display: block; margin-top: 4px; color: var(--muted); }
+    .tip-rhythm[hidden] { display: none; }
     .footer-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
     .footer-actions .slop-badge, .footer-actions .copy-button { flex-shrink: 0; white-space: nowrap; }
+
+    .rules-disclosure { display: none; }
+
+    /* Compact mobile layout. Kept last so it wins over the earlier component rules. */
+    @media (max-width: 768px) {
+      .controls-section { gap: 8px; }
+      .preset-list { flex-wrap: nowrap; gap: 6px; }
+      .preset-pill { flex: 1 1 auto; min-width: 0; padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+      .preset-prefix { display: none; }
+      .rules-disclosure { display: block; order: 2; min-height: 40px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; }
+      .rules-disclosure:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+      .controls-section > .toggle-list { display: none; order: 3; }
+      .controls-section > .toggle-list.is-open { display: flex; }
+      /* A fixed pane height keeps the page still while long texts scroll inside their panes. */
+      .text-input, .result-wrap, textarea, .result-content, .empty-state { height: 36vh; min-height: 0; max-height: 36vh; }
+      .text-input, .result-wrap { flex: none; }
+      textarea, .result-content { overflow-y: auto; }
+      /* The mirror must wrap exactly like the textarea, including the scrollbar space. */
+      textarea, .input-mirror { scrollbar-gutter: stable; }
+      .toast { top: 16px; bottom: auto; }
+    }
+    @media (max-width: 500px) { .input-mirror { padding-top: 20px; padding-bottom: 20px; } }
 
     @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
   </style>
@@ -387,14 +423,14 @@
           <div class="stats-bar result-footer" aria-live="polite">
             <div class="footer-row">
               <div class="stats"><span><strong id="resultWords">0</strong> words</span><span><strong id="resultChars">0</strong> chars</span></div>
-              <div class="suggestion-meta"><span id="suggestionSummary">0 style suggestions <span class="tip" tabindex="0" title="Optional plain-English alternatives for common AI clichés — not an AI detector" aria-label="Optional plain-English alternatives for common AI clichés — not an AI detector">ⓘ</span></span></div>
+              <div class="suggestion-meta"><span id="suggestionSummary">0 style suggestions <button class="tip" id="suggestionTip" type="button" aria-label="About style suggestions" aria-controls="suggestionPopover" aria-expanded="false">ⓘ</button></span><span class="tip-popover" id="suggestionPopover" role="tooltip"><span>Optional plain-English alternatives for common AI clichés — not an AI detector</span><span class="tip-rhythm" id="suggestionRhythm" hidden></span></span></div>
             </div>
             <div class="footer-row">
               <span class="lang-badge" id="langBadge" hidden></span>
               <div class="footer-actions">
-                <button class="button small quiet" id="autoCleanButton" type="button" hidden title="Apply all remaining replacements and filler deletions. Each edit can still be reverted from the left pane." aria-label="Auto-clean all remaining suggestions">Auto-clean all</button>
+                <button class="button small quiet" id="autoCleanButton" type="button" hidden title="Apply all remaining replacements and filler deletions. Each edit can still be reverted from the left pane. Shortcut: Ctrl+Enter (Cmd+Enter)" aria-label="Auto-clean all remaining suggestions">Auto-clean all</button>
                 <span class="slop-badge" id="slopBadge" hidden data-level="clean" title="Cliché density based on remaining stylistic buzzwords — updates live as you replace terms">Clean</span>
-                <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text">Copy</button>
+                <button class="button small copy-button" id="copyButton" type="button" disabled aria-label="Copy cleaned text" title="Copy cleaned text. Shortcut: Ctrl+Shift+C (Cmd+Shift+C)">Copy</button>
               </div>
             </div>
           </div>
@@ -404,11 +440,12 @@
       <section class="controls-section" aria-labelledby="cleanupHeading">
         <span class="controls-label" id="cleanupHeading">Cleanup controls</span>
         <div class="preset-list" role="group" aria-label="Destination presets">
-          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets.">For Email / Docs</button>
-          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages.">For Slack / Notion</button>
-          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal.">Strict Plain Text</button>
+          <button class="preset-pill" type="button" data-preset="email" aria-pressed="false" title="Turns on Markdown stripping and buzzword highlights, but keeps emoji bullets."><span class="preset-prefix">For </span>Email / Docs</button>
+          <button class="preset-pill" type="button" data-preset="slack" aria-pressed="false" title="Keeps Markdown formatting and strips emoji bullets for chat and wiki pages."><span class="preset-prefix">For </span>Slack / Notion</button>
+          <button class="preset-pill" type="button" data-preset="strict" aria-pressed="false" title="Turns on every cleanup option, including Markdown and emoji-bullet removal."><span class="preset-prefix">Strict </span>Plain Text</button>
         </div>
-        <div class="toggle-list">
+        <button class="rules-disclosure" id="rulesDisclosure" type="button" aria-expanded="false" aria-controls="cleanupRules">Customize rules <span class="rules-caret" aria-hidden="true">▾</span></button>
+        <div class="toggle-list" id="cleanupRules">
           <span class="toggle-item">
             <label class="toggle"><input type="checkbox" data-setting="invisible" checked aria-describedby="tip-invisible"><span class="switch" aria-hidden="true"></span><span class="tip-label" tabindex="0">Strip invisible characters</span></label>
             <span class="tip-popover" id="tip-invisible" role="tooltip">Removes zero-width spaces, soft hyphens and directional marks, and turns non-breaking spaces into normal spaces.</span>
@@ -437,13 +474,13 @@
 
   <footer>
     <div class="shell footer-stack">
-      <p>Text is processed locally in your browser &middot; &copy; <span id="copyright-year">2026</span> UnslopText. Open source under MIT License.</p>
+      <p>Zero tracking &middot; No cookies &middot; Text never leaves your browser (connect-src 'none') &middot; &copy; <span id="copyright-year">2026</span> UnslopText. Open source under MIT License.</p>
       <p class="footer-links">
         <a class="source-link" href="https://github.com/Lirindel/unsloptext" target="_blank" rel="noopener" title="View source code on GitHub" aria-label="View source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z" fill="currentColor"/></svg>Source code</a>
         <span aria-hidden="true"> &middot; </span>
         <a href="https://github.com/Datatorque/unsloptext-feedback/issues/new/choose" target="_blank" rel="noopener">Feedback (Report a bug / Suggest an idea)</a>
         <span aria-hidden="true"> &middot; </span>
-        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.4.0</button>
+        <button class="version-trigger" id="whatsNewTrigger" type="button" aria-haspopup="dialog" aria-controls="whatsNewDialog" title="View release notes">v1.4.1</button>
         <span class="feedback-note">Public GitHub issues — please do not share confidential text or personal information.</span>
       </p>
     </div>
@@ -455,6 +492,16 @@
       <button class="button icon-button" id="closeWhatsNew" type="button" aria-label="Close release notes" title="Close release notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="modal-body whats-new">
+      <section aria-labelledby="whatsNew141">
+        <h3 id="whatsNew141">v1.4.1</h3>
+        <ul>
+          <li>New 2026 filler and engagement-bait phrases in EN, DE, ES and RU, including AI disclaimers and cover-letter clichés.</li>
+          <li>Unfilled template placeholders such as [COMPANY NAME] are flagged as removable fillers.</li>
+          <li>Two-tone highlights: clichés in amber, fillers in coral.</li>
+          <li>Sentence rhythm shown in the ⓘ breakdown popover when there are at least three sentences.</li>
+          <li>Keyboard shortcuts: Ctrl+Enter auto-cleans, Ctrl+Shift+C copies; the footer privacy line is updated.</li>
+        </ul>
+      </section>
       <section aria-labelledby="whatsNew140">
         <h3 id="whatsNew140">v1.4.0 · AI slop detector &amp; cleaner</h3>
         <ul>
@@ -511,6 +558,7 @@
   <script>
     (() => {
       'use strict';
+      // UnslopText v1.4.1
       const BUZZWORDS = {
         'delve into': ['explore', 'examine'],
         'delving into': ['exploring', 'examining'],
@@ -629,7 +677,19 @@
         'empower': ['enable', 'help'],
         'empowering': ['enabling', 'helping'],
         'game-changing': ['useful', 'major'],
-        'synergy': ['collaboration', 'cooperation']
+        'synergy': ['collaboration', 'cooperation'],
+        'As an AI language model': [],
+        'Certainly! Here is': [],
+        'Sure, here is': [],
+        'I hope this helps!': [],
+        'Hot take:': ['My view:', 'Put simply:'],
+        "Here's the thing:": ['The key point:', 'In short:'],
+        "Let's break this down:": ['Step by step:', 'Here are the details:'],
+        "What's your take?": ['What do you think?', 'Any thoughts?'],
+        'Drop it in the comments': ['Share your thoughts below', 'Comment below'],
+        'Repost to help someone': ['Share this if it helps', 'Share this with a colleague'],
+        'I am excited to apply for': ['I am applying for', 'I would like to apply for'],
+        'ideal candidate for this role': ['qualified candidate for this role', 'candidate suited to this role']
       };
       const PACK_DE = {
           label: 'DE',
@@ -674,9 +734,18 @@
             'in der heutigen schnelllebigen welt': ['heute'],
             'in der sich schnell wandelnden welt von heute': ['heute'],
             'tiefer eintauchen': ['genauer betrachten'],
-            'auf den punkt gebracht': ['kurz gesagt']
+            'auf den punkt gebracht': ['kurz gesagt'],
+            'Als KI-Sprachmodell': [],
+            'Gerne! Hier ist': [],
+            'Ich hoffe, das hilft!': [],
+            'Kurz gesagt:': ['Zusammengefasst:', 'Im Kern:'],
+            'Schauen wir uns das genauer an:': ['Hier sind die Details:', 'Sehen wir uns das an:'],
+            'Was ist eure Meinung dazu?': ['Was denkt ihr darüber?', 'Wie seht ihr das?'],
+            'Schreibt es in die Kommentare': ['Schreibt unten eure Meinung', 'Schreibt unten etwas dazu'],
+            'mit großem Interesse bewerbe ich mich': ['hiermit bewerbe ich mich', 'ich bewerbe mich'],
+            'idealer Kandidat für diese Position': ['passende Kandidatin für diese Stelle', 'geeigneter Kandidat für diese Stelle']
           },
-          fillers: ['zusammenfassend lässt sich sagen, dass', 'es lässt sich festhalten, dass', 'es ist wichtig zu beachten, dass', 'in der heutigen zeit', 'in einer zunehmend digitalisierten welt', 'ein weiterer wesentlicher aspekt ist', 'ein weiterer aspekt ist', 'abschließend lässt sich sagen, dass', 'ich hoffe, diese nachricht erreicht sie gut', 'ich hoffe, diese e-mail erreicht sie gut', 'ich hoffe, es geht ihnen gut', 'ich wollte nur kurz nachfragen', 'in der heutigen schnelllebigen welt']
+          fillers: ['zusammenfassend lässt sich sagen, dass', 'es lässt sich festhalten, dass', 'es ist wichtig zu beachten, dass', 'in der heutigen zeit', 'in einer zunehmend digitalisierten welt', 'ein weiterer wesentlicher aspekt ist', 'ein weiterer aspekt ist', 'abschließend lässt sich sagen, dass', 'ich hoffe, diese nachricht erreicht sie gut', 'ich hoffe, diese e-mail erreicht sie gut', 'ich hoffe, es geht ihnen gut', 'ich wollte nur kurz nachfragen', 'in der heutigen schnelllebigen welt', 'Als KI-Sprachmodell', 'Gerne! Hier ist', 'Ich hoffe, das hilft!', 'Kurz gesagt:', 'Schauen wir uns das genauer an:', 'Was ist eure Meinung dazu?', 'Schreibt es in die Kommentare']
       };
       const PACK_ES = {
           label: 'ES',
@@ -717,9 +786,18 @@
             'en el panorama digital de hoy': ['hoy'],
             'en el entorno digital actual': ['hoy'],
             'ahondar en': ['examinar', 'analizar'],
-            'un enfoque integral': ['un enfoque completo']
+            'un enfoque integral': ['un enfoque completo'],
+            'Como modelo de lenguaje de IA': [],
+            '¡Por supuesto! Aquí tienes': [],
+            '¡Espero que esto te ayude!': [],
+            'La verdad es que:': ['Dicho de forma simple:', 'En pocas palabras:'],
+            'Analicemos esto paso a paso:': ['Veamos los detalles:', 'Vayamos por partes:'],
+            '¿Qué opinas?': ['¿Qué piensas?', '¿Tienes alguna idea?'],
+            'Déjalo en los comentarios': ['Escribe tu opinión abajo', 'Cuéntame abajo'],
+            'me entusiasma postularme para': ['me postulo para', 'quiero postularme para'],
+            'candidato ideal para este puesto': ['candidato adecuado para este puesto', 'perfil adecuado para este puesto']
           },
-          fillers: ['cabe destacar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,', 'espero que este correo le encuentre bien', 'espero que este mensaje le encuentre bien', 'espero que se encuentre bien', 'en el panorama digital de hoy', 'en el entorno digital actual']
+          fillers: ['cabe destacar que', 'en el mundo actual', 'en la era digital actual', 'por otro lado, cabe mencionar que', 'en conclusión', 'en conclusión,', 'en definitiva,', 'espero que este correo le encuentre bien', 'espero que este mensaje le encuentre bien', 'espero que se encuentre bien', 'en el panorama digital de hoy', 'en el entorno digital actual', 'Como modelo de lenguaje de IA', '¡Por supuesto! Aquí tienes', '¡Espero que esto te ayude!', 'La verdad es que:', 'Analicemos esto paso a paso:', '¿Qué opinas?', 'Déjalo en los comentarios']
       };
       const PACK_RU = {
           label: 'RU',
@@ -755,9 +833,18 @@
             'не стесняйтесь обращаться': ['обращайтесь'],
             'в условиях цифровой трансформации': ['сейчас'],
             'в эпоху быстрых изменений': ['сейчас'],
-            'глубоко погрузиться в': ['подробно разобрать']
+            'глубоко погрузиться в': ['подробно разобрать'],
+            'Как языковая модель ИИ': [],
+            'Конечно! Вот': [],
+            'Надеюсь, это поможет!': [],
+            'Суть в следующем:': ['Если коротко:', 'Проще говоря:'],
+            'Давайте разберём по шагам:': ['Разберём детали:', 'Посмотрим подробнее:'],
+            'А как считаете вы?': ['Что думаете вы?', 'Какое ваше мнение?'],
+            'Пишите в комментариях': ['Напишите своё мнение ниже', 'Делитесь мнением ниже'],
+            'с большим интересом откликаюсь на вакансию': ['хочу откликнуться на вакансию', 'откликаюсь на вакансию'],
+            'идеальный кандидат на эту должность': ['подходящий кандидат на эту должность', 'подходящая кандидатура на эту должность']
           },
-          fillers: ['стоит отметить, что', 'важно подчеркнуть, что', 'не секрет, что', 'в современном мире', 'в эпоху цифровизации', 'в заключение стоит сказать, что', 'в заключение', 'подводя итог,', 'подводя итог', 'надеюсь, это письмо застанет вас в добром здравии', 'надеюсь, вы в порядке', 'в условиях цифровой трансформации', 'в эпоху быстрых изменений']
+          fillers: ['стоит отметить, что', 'важно подчеркнуть, что', 'не секрет, что', 'в современном мире', 'в эпоху цифровизации', 'в заключение стоит сказать, что', 'в заключение', 'подводя итог,', 'подводя итог', 'надеюсь, это письмо застанет вас в добром здравии', 'надеюсь, вы в порядке', 'в условиях цифровой трансформации', 'в эпоху быстрых изменений', 'Как языковая модель ИИ', 'Конечно! Вот', 'Надеюсь, это поможет!', 'Суть в следующем:', 'Давайте разберём по шагам:', 'А как считаете вы?', 'Пишите в комментариях']
       };
       const LANGUAGE_PACKS = {
         de: PACK_DE,
@@ -781,6 +868,9 @@
       const toast = document.getElementById('toast');
       const langBadge = document.getElementById('langBadge');
       const suggestionSummary = document.getElementById('suggestionSummary');
+      const suggestionTip = document.getElementById('suggestionTip');
+      const suggestionPopover = document.getElementById('suggestionPopover');
+      const suggestionRhythm = document.getElementById('suggestionRhythm');
       const menu = document.getElementById('synonymMenu');
       const synonymOptions = document.getElementById('synonymOptions');
       const themeButton = document.getElementById('themeButton');
@@ -799,6 +889,7 @@
       let menuAnchor;
       const iconTimers = new WeakMap();
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const mobileViewport = window.matchMedia('(max-width: 768px)');
       const ICONS = {
         moon: '<path d="M20.5 15.1A8.5 8.5 0 0 1 8.9 3.5 8.5 8.5 0 1 0 20.5 15.1Z"/>',
         sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -813,11 +904,14 @@
       const WORD_BOUNDARY = '\\p{L}\\p{N}\\p{M}_\\u0027\\u2019';
       const LANGUAGE_CODES = ['en', 'de', 'es', 'ru'];
       const LANGUAGE_LABELS = { en: 'EN', de: 'DE', es: 'ES', ru: 'RU' };
-      const ALL_BUZZWORDS = Object.assign({}, BUZZWORDS, ...LANGUAGE_CODES.map(code => LANGUAGE_PACKS[code]?.buzzwords || {}));
+      // Keys are lowercased because matches are looked up by their lowercased text.
+      const ALL_BUZZWORDS = Object.fromEntries(Object.entries(Object.assign({}, BUZZWORDS, ...LANGUAGE_CODES.map(code => LANGUAGE_PACKS[code]?.buzzwords || {}))).map(([phrase, list]) => [phrase.toLowerCase(), list]));
       const activeDictionary = ALL_BUZZWORDS;
+      const PLACEHOLDER_SOURCE = '\\[[A-Z][A-Z ]{1,40}\\]';
       const BUZZWORD_RE = buildBuzzwordRe(ALL_BUZZWORDS);
+      const PLACEHOLDER_EXACT_RE = /^\[[A-Z][A-Z ]{1,40}\]$/u;
       function buildBuzzwordRe(dictionary) {
-        const pattern = Object.keys(dictionary).sort((a, b) => b.length - a.length).map(buzzwordSource).join('|');
+        const pattern = [PLACEHOLDER_SOURCE, ...Object.keys(dictionary).sort((a, b) => b.length - a.length).map(buzzwordSource)].join('|');
         return new RegExp(`(?<![${WORD_BOUNDARY}])(${pattern})(?![${WORD_BOUNDARY}])`, 'giu');
       }
       const DE_HINTS = new Set(['und', 'der', 'die', 'das', 'ist', 'nicht', 'mit', 'werden', 'sich', 'auch', 'für', 'eine', 'dass']);
@@ -1141,13 +1235,15 @@
           if (!isSafeSuggestion(value, offset, offset + match.length, map, sourceValue, codeMask)) {
             html += escapeHtml(match); cursor = offset + match.length; return match;
           }
+          if (match[0] === '[' && !PLACEHOLDER_EXACT_RE.test(match)) { html += escapeHtml(match); cursor = offset + match.length; return match; }
           const word = match.toLowerCase();
           const occurrence = occurrences.get(word) || 0;
           occurrences.set(word, occurrence + 1);
           const sourceStart = map[offset] ?? offset;
           if (isAppliedReplacement(sourceStart)) { html += escapeHtml(match); cursor = offset + match.length; return match; }
           const sourceEnd = (map[offset + match.length - 1] ?? sourceStart + match.length - 1) + 1;
-          html += `<mark class="buzzword" tabindex="0" role="button" data-word="${escapeHtml(word)}" data-occurrence="${occurrence}" data-source-start="${sourceStart}" data-source-end="${sourceEnd}">${escapeHtml(match)}</mark>`;
+          const kind = isFillerPhrase(word) ? 'filler' : 'cliche';
+          html += `<mark class="buzzword ${kind}" tabindex="0" role="button" data-word="${escapeHtml(word)}" data-occurrence="${occurrence}" data-source-start="${sourceStart}" data-source-end="${sourceEnd}">${escapeHtml(match)}</mark>`;
           found += 1; if (isFillerPhrase(word)) fillerFound += 1; cursor = offset + match.length;
           return match;
         });
@@ -1155,9 +1251,19 @@
         return { html, found, fillerFound };
       }
       function applyOutputReplacement(start, end, replacement) {
-        const original = source.value.slice(start, end);
-        overrides = overrides.filter((item) => item.start !== start);
-        overrides.push({ start, end, original, replacement });
+        // Keeps a standalone English article agreeing with the replacement: "an ideal" becomes "a qualified".
+        // The article is folded into the same source-anchored span, so all offsets stay in original-text coordinates.
+        const before = source.value.slice(Math.max(0, start - 4), start);
+        const article = /(?:^|[^\p{L}\p{N}_])an\s+$/iu.exec(before);
+        let from = start;
+        let text = replacement;
+        if (article && !/^[aeiou]/iu.test(replacement)) {
+          from = start - article[0].length + article[0].search(/an\s+$/iu);
+          text = (source.value[from] === 'A' ? 'A' : 'a') + ' ' + replacement;
+        }
+        const original = source.value.slice(from, end);
+        overrides = overrides.filter((item) => item.start !== from);
+        overrides.push({ start: from, end, original, replacement: text });
       }
       function isAppliedReplacement(sourceStart) {
         // An accepted replacement or filler removal is resolved: its inserted text is not matched again.
@@ -1165,22 +1271,58 @@
       }
       function applyOverrides(text, map) {
         if (!overrides.length) return { text, map };
-        const active = overrides.filter((item) => source.value.slice(item.start, item.end) === item.original);
+        // Guard: only well-formed, in-bounds, non-empty spans whose original text still matches are kept.
+        // Spans are sorted by start; any span overlapping an earlier accepted span is skipped so no edit is applied twice.
+        const valid = overrides
+          .filter((item) => Number.isInteger(item.start) && Number.isInteger(item.end)
+            && item.start >= 0 && item.end > item.start && item.end <= source.value.length
+            && source.value.slice(item.start, item.end) === item.original)
+          .sort((a, b) => a.start - b.start || b.end - a.end);
+        const active = [];
+        for (const item of valid) {
+          const last = active[active.length - 1];
+          if (last && item.start < last.end) continue;
+          active.push(item);
+        }
         overrides = active;
+        // A conjunction whose two sides were both removed is hidden too. It is derived here, so reverting either side restores it.
+        const edits = active.slice();
+        for (let i = 1; i < active.length; i += 1) {
+          const before = active[i - 1];
+          const after = active[i];
+          if ((before.filler || before.quiet) && after.filler && /^(?:and|or|nor|but)[^\S\n]+$/iu.test(source.value.slice(before.end, after.start))) {
+            edits.push({ start: before.end, end: after.start, replacement: '' });
+          }
+        }
         const outputText = [];
         const outputMap = [];
         let index = 0;
+        // Set after a sentence-opening filler is removed; the next emitted word takes the capital.
+        let capitalize = false;
+        const emit = (chunk, sourceIndex, rest) => {
+          let out = chunk;
+          if (capitalize && chunk) {
+            if (/\S/u.test(chunk)) {
+              // A joining word stays lowercase: it continues a sentence rather than opening one.
+              if (!/^(?:and|or|nor|but)(?!\p{L})/u.test(rest)) out = chunk[0].toLocaleUpperCase() + chunk.slice(1);
+              capitalize = false;
+            } else if (chunk.includes('\n')) capitalize = false;
+          }
+          outputText.push(out);
+          for (let i = 0; i < out.length; i += 1) outputMap.push(sourceIndex);
+        };
         while (index < text.length) {
           const sourceIndex = map[index] ?? index;
-          const item = active.find((entry) => sourceIndex === entry.start);
+          const item = edits.find((entry) => sourceIndex === entry.start);
           if (item) {
-            outputText.push(item.replacement);
-            for (let i = 0; i < item.replacement.length; i += 1) outputMap.push(sourceIndex);
+            emit(item.replacement, sourceIndex, item.replacement);
+            if (item.capitalize) capitalize = true;
+            // Always consume at least the current character so the loop can never stall.
+            index += 1;
             while (index < text.length && (map[index] ?? index) < item.end) index += 1;
             continue;
           }
-          outputText.push(text[index]);
-          outputMap.push(sourceIndex);
+          emit(text[index], sourceIndex, text.slice(index, index + 4));
           index += 1;
         }
         return { text: outputText.join(''), map: outputMap };
@@ -1216,6 +1358,14 @@
         badge.dataset.level = level;
         badge.textContent = labels[level];
       }
+      function sentenceRhythm(value) {
+        const sentences = value.split(/[.!?]+[\s\n]+|\n+/u).map(s => wordCount(s)).filter(n => n > 0);
+        if (sentences.length < 3) return null;
+        const mean = sentences.reduce((a, b) => a + b, 0) / sentences.length;
+        const variance = sentences.reduce((a, b) => a + (b - mean) ** 2, 0) / sentences.length;
+        const cv = mean > 0 ? Math.sqrt(variance) / mean : 0;
+        return cv < 0.35 ? 'Even (robotic)' : 'Varied (natural)';
+      }
       function updateSuggestionSummary() {
         const clichés = currentBuzzwords - currentFillers;
         const parts = [];
@@ -1223,6 +1373,10 @@
         if (currentFillers > 0) parts.push(`${currentFillers} ${currentFillers === 1 ? 'filler' : 'fillers'}`);
         const text = parts.length ? parts.join(' · ') : '0 style suggestions';
         suggestionSummary.firstChild.textContent = `${text} `;
+        const rhythm = sentenceRhythm(source.value);
+        suggestionRhythm.hidden = !rhythm;
+        suggestionRhythm.textContent = rhythm ? `Sentence rhythm: ${rhythm}` : '';
+        if (!rhythm) setSuggestionTip(false);
         autoCleanButton.hidden = currentBuzzwords === 0;
       }
       function updateStats(value) {
@@ -1349,6 +1503,11 @@
         if (!menu.hidden && menu.contains(document.activeElement)) menuAnchor?.focus();
         menu.hidden = true; synonymOptions.replaceChildren();
       }
+      function hasReplacements(word) {
+        // Empty or missing replacement lists are treated as filler-only entries, so the popover is never blank.
+        const replacements = activeDictionary[word];
+        return Boolean(replacements) && replacements.length > 0;
+      }
       function openMenu(mark) {
         if (!mark.isConnected || mark.getAttribute('aria-disabled') === 'true' || mark.dataset.renderVersion !== String(renderVersion)) return;
         menuAnchor = mark;
@@ -1358,12 +1517,15 @@
         menu.dataset.sourceEnd = mark.dataset.sourceEnd || '';
         menu.dataset.activeText = mark.textContent || mark.dataset.word;
         synonymOptions.replaceChildren();
-        if (isFillerPhrase(mark.dataset.word) && fillerNextIndex(Number(mark.dataset.sourceStart), Number(mark.dataset.sourceEnd)) >= 0) {
+        if (isPlaceholderToken(mark.dataset.word)) {
+          const filler = document.createElement('button'); filler.className = 'synonym-option filler-action'; filler.type = 'button'; filler.role = 'menuitem'; filler.dataset.filler = 'delete'; filler.textContent = 'Delete placeholder'; synonymOptions.append(filler);
+        } else if ((isFillerPhrase(mark.dataset.word) || !hasReplacements(mark.dataset.word)) && fillerNextIndex(Number(mark.dataset.sourceStart), Number(mark.dataset.sourceEnd)) >= 0) {
           const filler = document.createElement('button'); filler.className = 'synonym-option filler-action'; filler.type = 'button'; filler.role = 'menuitem'; filler.dataset.filler = 'delete'; filler.textContent = 'Delete filler'; synonymOptions.append(filler);
         }
         (activeDictionary[mark.dataset.word] || []).forEach((synonym) => {
           const option = document.createElement('button'); option.className = 'synonym-option'; option.type = 'button'; option.role = 'menuitem'; option.dataset.synonym = synonym; option.textContent = synonym; synonymOptions.append(option);
         });
+        if (!synonymOptions.children.length) { menu.hidden = true; return; }
         menu.hidden = false;
         const rect = mark.getBoundingClientRect();
         const menuRect = menu.getBoundingClientRect();
@@ -1377,9 +1539,11 @@
         if (original[0] && original[0].toUpperCase() === original[0]) return replacement[0].toUpperCase() + replacement.slice(1);
         return replacement;
       }
-      const ENGLISH_FILLERS = ["in today's fast-paced world", "in today's digital age", "in today's rapidly evolving landscape", 'when it comes to', 'at the end of the day,', 'needless to say,', 'in conclusion,', 'ultimately,', 'it is important to note that', 'it is worth noting that', 'it is worth mentioning that'];
+      const ENGLISH_FILLERS = ["in today's fast-paced world", "in today's digital age", "in today's rapidly evolving landscape", 'when it comes to', 'at the end of the day,', 'needless to say,', 'in conclusion,', 'ultimately,', 'it is important to note that', 'it is worth noting that', 'it is worth mentioning that', 'As an AI language model', 'Certainly! Here is', 'Sure, here is', 'I hope this helps!', 'Hot take:', "Here's the thing:", "Let's break this down:", "What's your take?", 'Drop it in the comments', 'Repost to help someone'];
       const FILLER_TAIL_RE = /^(?:[^\S\n]*,)?(?:[^\S\n]+(?:that|dass|que|что))?(?:[^\S\n]*,)?[^\S\n]+/u;
+      const FILLER_PUNCT_TAIL_RE = /^(?:[^\S\n]*[:!?.])?[^\S\n]*/u;
       function isFillerPhrase(word) {
+        if (/^\[[a-z][a-z ]{1,40}\]$/u.test(String(word || ''))) return true;
         const fillers = [...ENGLISH_FILLERS, ...LANGUAGE_CODES.flatMap(code => LANGUAGE_PACKS[code]?.fillers || [])];
         return fillers.some((filler) => comparableSuggestion(filler) === comparableSuggestion(String(word || '')));
       }
@@ -1387,28 +1551,58 @@
         return /(?:^|[.!?;:]\s*|\n[^\S\n]*(?:(?:[-*+>]|\d+[.)]|#{1,6})[^\S\n]*)*)$/u.test(value.slice(0, start));
       }
       function fillerNextIndex(start, end) {
+        // Returns the index where the remaining text resumes. A filler followed by a word, end of text,
+        // a line break, or sentence punctuation is removable; otherwise -1.
         const value = source.value;
-        if (!atSentenceStart(value, start)) return -1;
         const tail = FILLER_TAIL_RE.exec(value.slice(end));
-        if (!tail) return -1;
-        const next = end + tail[0].length;
-        return /\p{L}/u.test(value[next] || '') ? next : -1;
+        if (tail) {
+          const next = end + tail[0].length;
+          if (/\p{L}/u.test(value[next] || '')) return next;
+        }
+        const punctuation = FILLER_PUNCT_TAIL_RE.exec(value.slice(end));
+        const after = end + punctuation[0].length;
+        const char = value[after];
+        return char === undefined || char === '\n' || /\p{L}/u.test(char) ? after : -1;
       }
       function applyFillerRemoval(start, end, next) {
         const value = source.value;
         const group = start;
-        overrides = overrides.filter((item) => item.start < start || item.start > next);
-        overrides.push({ start, end, original: value.slice(start, end), replacement: '', group, filler: true });
-        overrides.push({ start: end, end: next, original: value.slice(end, next), replacement: '', group, quiet: true });
-        overrides.push({ start: next, end: next + 1, original: value[next], replacement: value[next].toLocaleUpperCase(), group, quiet: true });
+        // Only edits overlapping this removal are replaced; a neighbouring edit starting at "next" is kept.
+        overrides = overrides.filter((item) => !(item.start < next && item.end > start));
+        // A filler glued to the previous sentence keeps one space so adjacent words never join.
+        // A mid-sentence filler glued to a preceding word gets one space; the following word is never capitalized.
+        const glued = start > 0 && /[\p{L}\p{N}]/u.test(value[start - 1]) && /\p{L}/u.test(value[next] || '');
+        const separator = glued || (start > 0 && /[.!?;:]/u.test(value[start - 1])) ? ' ' : '';
+        const capitalize = atSentenceStart(value, start) && /\p{L}/u.test(value[next] || '');
+        overrides.push({ start, end, original: value.slice(start, end), replacement: separator, group, filler: true, capitalize });
+        if (next > end) overrides.push({ start: end, end: next, original: value.slice(end, next), replacement: '', group, quiet: true });
+      }
+      function isPlaceholderToken(word) {
+        // Lowercased placeholder tokens such as "[company name]" from uppercase template fields.
+        return /^\[[a-z][a-z ]{1,40}\]$/u.test(String(word || ''));
+      }
+      function deletePlaceholder(start, end) {
+        // Removes the placeholder plus one adjacent space so no double space is left behind.
+        const value = source.value;
+        const isSpace = (char) => char === ' ' || char === '\t';
+        let from = start; let to = end;
+        if (from > 0 && isSpace(value[from - 1]) && !isSpace(value[to])) from -= 1;
+        else if (isSpace(value[to])) to += 1;
+        overrides = overrides.filter((item) => !(item.start < to && item.end > from));
+        overrides.push({ start: from, end: to, original: value.slice(from, to), replacement: '', filler: true });
       }
       function deleteFiller() {
         const value = source.value;
         const start = Number(menu.dataset.sourceStart);
         const end = Number(menu.dataset.sourceEnd);
         const selected = menu.dataset.activeText || menu.dataset.activeWord;
-        const valid = isFillerPhrase(menu.dataset.activeWord) && Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end > start && end <= value.length;
+        const valid = (isFillerPhrase(menu.dataset.activeWord) || !hasReplacements(menu.dataset.activeWord)) && Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end > start && end <= value.length;
         if (!valid || comparableSuggestion(value.slice(start, end)) !== comparableSuggestion(selected)) { closeMenu(); showToast('Filler unavailable'); return; }
+        if (isPlaceholderToken(menu.dataset.activeWord)) {
+          deletePlaceholder(start, end);
+          closeMenu(); update(); showToast('Placeholder removed');
+          return;
+        }
         const next = fillerNextIndex(start, end);
         if (next < 0) { closeMenu(); showToast('Filler unavailable'); return; }
         applyFillerRemoval(start, end, next);
@@ -1451,19 +1645,31 @@
         const preset = PRESETS[key];
         if (!preset) return;
         settings = { ...settings, ...preset.settings };
-        saveSettings(); syncSettingInputs(); setActivePreset(key); update(); showToast(`Preset: ${preset.label}`);
+        saveSettings(); syncSettingInputs(); setActivePreset(key); keepMobileScroll(update); showToast(`Preset: ${preset.label}`);
+      }
+      function keepMobileScroll(action) {
+        // Re-rendering can change the page height; on mobile the reader stays where they tapped.
+        if (!mobileViewport.matches) { action(); return; }
+        const { scrollX, scrollY } = window;
+        action();
+        window.scrollTo(scrollX, scrollY);
+        window.requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
       }
       function autoCleanAll() {
         // Applies every remaining cliché replacement and filler deletion. Each edit is an override, so it stays revertible.
-        const marks = [...result.querySelectorAll('.buzzword:not([aria-disabled="true"])')];
+        // Marks are processed from the end of the source so earlier offsets are never shifted by a prior edit.
+        const marks = [...result.querySelectorAll('.buzzword:not([aria-disabled="true"])')]
+          .sort((a, b) => Number(b.dataset.sourceStart) - Number(a.dataset.sourceStart));
         let applied = 0;
         for (const mark of marks) {
           const start = Number(mark.dataset.sourceStart);
           const end = Number(mark.dataset.sourceEnd);
           const selected = mark.textContent || mark.dataset.word;
           if (!Number.isInteger(start) || !Number.isInteger(end) || end <= start) continue;
-          if (overrides.some((item) => item.start < end && item.end > start)) continue;
+          // Quiet overrides (such as the capitalized letter after a removed filler) must not block the next mark.
+          if (overrides.some((item) => !item.quiet && item.start < end && item.end > start)) continue;
           if (comparableSuggestion(source.value.slice(start, end)) !== comparableSuggestion(selected)) continue;
+          if (isPlaceholderToken(mark.dataset.word)) { deletePlaceholder(start, end); applied += 1; continue; }
           const next = isFillerPhrase(mark.dataset.word) ? fillerNextIndex(start, end) : -1;
           if (next >= 0) { applyFillerRemoval(start, end, next); applied += 1; continue; }
           const synonym = (activeDictionary[mark.dataset.word] || [])[0];
@@ -1471,7 +1677,7 @@
           applyOutputReplacement(start, end, preserveCase(selected, synonym));
           applied += 1;
         }
-        update();
+        keepMobileScroll(update);
         showToast(applied ? `Auto-cleaned ${applied} ${applied === 1 ? 'item' : 'items'}` : 'Nothing left to auto-clean');
       }
       function readSharedText() {
@@ -1514,6 +1720,26 @@
       });
       document.addEventListener('click', (event) => { if (!event.target.closest('.tip-label, .tip-popover')) closeTips(null); });
       document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeTips(null); });
+      function setSuggestionTip(open) {
+        suggestionTip.setAttribute('aria-expanded', String(open));
+        suggestionPopover.classList.toggle('is-open', open);
+      }
+      suggestionTip.setAttribute('aria-expanded', 'false');
+      suggestionTip.addEventListener('click', (event) => { event.stopPropagation(); closeTips(null); setSuggestionTip(!suggestionPopover.classList.contains('is-open')); });
+      document.addEventListener('click', (event) => { if (!event.target.closest('#suggestionTip, #suggestionPopover')) setSuggestionTip(false); });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setSuggestionTip(false); });
+      document.addEventListener('keydown', (event) => {
+        const modifier = event.ctrlKey || event.metaKey;
+        if (!modifier) return;
+        if (event.key === 'Enter' && !event.shiftKey && !autoCleanButton.hidden) { event.preventDefault(); autoCleanAll(); }
+        else if (event.shiftKey && event.key.toLowerCase() === 'c' && !event.altKey) { event.preventDefault(); flushUpdate(); copyText(currentText, copyButton); }
+      });
+      const rulesDisclosure = document.getElementById('rulesDisclosure');
+      rulesDisclosure.addEventListener('click', () => {
+        const open = document.getElementById('cleanupRules').classList.toggle('is-open');
+        rulesDisclosure.setAttribute('aria-expanded', String(open));
+        rulesDisclosure.querySelector('.rules-caret').textContent = open ? '▴' : '▾';
+      });
       presetButtons.forEach((button) => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
       autoCleanButton.addEventListener('click', autoCleanAll);
       document.querySelectorAll('input[data-setting]').forEach((input) => {

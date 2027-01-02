@@ -2,11 +2,22 @@
   <img src="docs/unsloptext-logo.svg" alt="UnslopText logo" width="64" height="64">
 </p>
 
-# UnslopText
+# UnslopText v1.4.1
 
 Local-first cleanup for copied text. Keep the meaning, cut the AI noise—remove invisible characters, unwanted formatting, and overused stylistic clichés right in your browser without sending text to a server.
 
-**Current version: v1.4.0 · AI slop detector & cleaner** · [Production site](https://unsloptext.com/) · [Feedback & Bug Reports](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose)
+**Current version: v1.4.1 · AI slop detector & cleaner** · [Production site](https://unsloptext.com/) · [Feedback & Bug Reports](https://github.com/Datatorque/unsloptext-feedback/issues/new/choose)
+
+## What's New in v1.4.1
+
+- **2026 slop packs:** New filler and engagement-bait phrases in EN, DE, ES and RU, including AI disclaimers and cover-letter clichés.
+- **Bracket placeholders:** Unfilled template slots such as `[COMPANY NAME]` are flagged as removable.
+- **Two-tone highlights:** Clichés in amber, fillers in coral.
+- **Sentence rhythm:** Shown in the `ⓘ` popover next to the suggestion count once the text has at least three sentences.
+- **Keyboard shortcuts:** `Ctrl+Enter` runs **Auto-clean all** and `Ctrl+Shift+C` copies the result (`Cmd` on macOS).
+- **Destination presets:** For Email / Docs, For Slack / Notion, and Strict Plain Text.
+- **Emoji bullet cleanup:** Optionally strips leading AI emoji from list lines.
+- **Offline PWA + Android Share Target:** Install the app, use it offline, and share text into it on Android.
 
 ## What it does
 
@@ -20,8 +31,8 @@ Local-first cleanup for copied text. Keep the meaning, cut the AI noise—remove
 
 ## How to Use
 
-1. **Paste on the left.** Your cleaned text appears live on the right. Click **Copy** when it looks right.
-2. **Clichés and filler openers.** Highlighted words on the right are AI clichés. Click one to choose a replacement, or click **Delete filler** on filler openers. Click **Auto-clean all** to apply every remaining suggestion at once.
+1. **Paste on the left.** Your cleaned text appears live on the right. Click **Copy** (or press `Ctrl+Shift+C` / `Cmd+Shift+C`) when it looks right.
+2. **Review highlights.** On the right, clichés are amber and fillers are coral. Click one to choose a replacement, **Delete filler**, or **Delete placeholder**. Click **Auto-clean all** (or press `Ctrl+Enter` / `Cmd+Enter`) to apply every remaining suggestion at once.
 3. **Revert any edit.** Accepted edits appear as grey highlights in the left **Input** pane. Click a grey highlight to restore the original wording, or use **Reset edits** to undo all of them.
 4. **Destination presets** (one click each):
    - **For Email / Docs:** strips Markdown and highlights buzzwords, keeps emoji bullets.

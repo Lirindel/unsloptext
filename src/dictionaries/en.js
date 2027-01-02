@@ -116,5 +116,17 @@
         'empower': ['enable', 'help'],
         'empowering': ['enabling', 'helping'],
         'game-changing': ['useful', 'major'],
-        'synergy': ['collaboration', 'cooperation']
+        'synergy': ['collaboration', 'cooperation'],
+        'As an AI language model': [],
+        'Certainly! Here is': [],
+        'Sure, here is': [],
+        'I hope this helps!': [],
+        'Hot take:': ['My view:', 'Put simply:'],
+        "Here's the thing:": ['The key point:', 'In short:'],
+        "Let's break this down:": ['Step by step:', 'Here are the details:'],
+        "What's your take?": ['What do you think?', 'Any thoughts?'],
+        'Drop it in the comments': ['Share your thoughts below', 'Comment below'],
+        'Repost to help someone': ['Share this if it helps', 'Share this with a colleague'],
+        'I am excited to apply for': ['I am applying for', 'I would like to apply for'],
+        'ideal candidate for this role': ['qualified candidate for this role', 'candidate suited to this role']
       };

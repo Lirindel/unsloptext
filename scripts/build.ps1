@@ -45,7 +45,7 @@ $headers = "/*`n  Content-Security-Policy: $csp`n  X-Content-Type-Options: nosni
 "ld-json=$ldJsonHash"
 
 # 3. Package dist/unsloptext-v1.4.0.zip (same layout and checks as the v1.3.3 release script)
-$version = '1.4.0'
+$version = '1.4.1'
 $dist = Join-Path $root 'dist'
 $names = @('index.html', 'robots.txt', 'sitemap.xml', '_headers', 'og-image.png', 'manifest.json', 'sw.js', 'icons/icon-192.png', 'icons/icon-512.png')
 New-Item -ItemType Directory -Force -Path $dist | Out-Null

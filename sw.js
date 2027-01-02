@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unsloptext-v1.4.0';
+const CACHE_NAME = 'unsloptext-v1.4.1-r2';
 const STATIC_ASSETS = [
   './',
   './index.html',
